@@ -1,6 +1,6 @@
 # Affordable Care Navigator
 
-CareNav is a bilingual hackathon scaffold for exploring healthcare costs in Bhopal. Authentication and catalog seeding use MongoDB. The four feature modules use synthetic fixtures. Use sample data only. Prices, schemes, results, emergencies and bookings are fictional. No reports are processed or stored, and no appointments or notifications are sent.
+CareNav is a bilingual hackathon scaffold for exploring healthcare costs in Bhopal. Authentication and catalog seeding use MongoDB. Prices, schemes, emergencies and bookings are fictional. Use sample data only. The optional Groq integration sends text to an external AI service. File processing, appointments and notifications remain simulated.
 
 ## Run locally
 
@@ -19,6 +19,12 @@ On macOS/Linux use `cp .env.example .env` for the copy step. Open [CareNav](http
 - The default data directory and random JWT signing key live under `%LOCALAPPDATA%\.care-navigator` on Windows or `~/.care-navigator` elsewhere. Set JWT_SECRET to override the local key.
 - VITE_USE_MOCKS defaults to true. Set it to false and restart Vite to use the protected Express fixture endpoints. Authentication always uses the server. File fields send only a filename. Module edits and new bookings last for the current view or navigation. Reloading returns to fixture values.
 - This demo exposes seeded passwords for quick login. Do not deploy it with real personal data or credentials. The map needs internet access to load OpenStreetMap tiles.
+
+## Optional Groq integration
+
+Set `GROQ_API_KEY` in the root `.env` and restart the API. Never prefix this secret with VITE_. The default model is `llama-3.3-70b-versatile`. Set `GROQ_MODEL` to override it. Keep this demo local because demo accounts can use the configured quota.
+
+Sign in as a patient, open Guidance → Chat or Report summary and select Groq AI. This opt-in uses Express even when browser mocks are enabled. Use fictional text only. Chat sends the current message and up to three previous exchanges. Report summary accepts pasted text only. Sample mode uses fixtures. See [the module guide](modules/m1-intake/README.md).
 
 ## Demo accounts
 

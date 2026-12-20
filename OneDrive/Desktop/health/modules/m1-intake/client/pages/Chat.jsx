@@ -1,22 +1,34 @@
 import { useState } from 'react'
 import { useApp } from '@base/context'
-import { Card, Button, PageHeader, Input, DisclaimerBanner, formData, useAction } from '@base/ui'
+import { Card, Button, PageHeader, Input, DisclaimerBanner, useAction } from '@base/ui'
 import { useApi } from '../api'
-// TODO(M1): Connect multilingual guidance and urgency screening.
+import ProviderTabs from '../components/ProviderTabs'
 import { Language } from '@base/Auth'
+// TODO(M1): Add clinician-reviewed urgency screening.
 export default function Chat() {
-  const { t, lang } = useApp(),
-    api = useApi(),
-    { run, feedback, busy } = useAction()
-  const [messages, set] = useState([])
+  const { t } = useApp()
+  const [provider, choose] = useState('sample')
   return (
     <>
       <PageHeader title={t('intakeChat')}>
         <Language />
       </PageHeader>
       <DisclaimerBanner />
+      <ProviderTabs value={provider} onChange={choose} />
+      <Conversation key={provider} provider={provider} />
+    </>
+  )
+}
+function Conversation({ provider }) {
+  const { t, lang } = useApp(),
+    api = useApi(),
+    { run, feedback, busy } = useAction()
+  const [messages, set] = useState([])
+  const [text, setText] = useState('')
+  return (
+    <>
       <Card className="stack">
-        <div className="stack min-h-48">
+        <div className="stack min-h-48" aria-live="polite">
           <p className="rounded-2xl bg-teal-50 self-start p-4">
             {t('Hello! What would you like help with?', 'नमस्ते! आपको किस बारे में मदद चाहिए?')}
           </p>
@@ -25,8 +37,8 @@ export default function Chat() {
               <div className="bg-brand rounded-2xl p-4 self-end text-white max-w-[90%] break-words">
                 {m.text}
               </div>
-              <div className="rounded-2xl bg-teal-50 self-start p-4">
-                {m.reply[lang]} <small>{t('notice')}</small>
+              <div className="rounded-2xl bg-teal-50 self-start p-4 break-words max-w-full whitespace-pre-wrap">
+                {m.answer.reply ?? m.answer[lang]} <small>{t('notice')}</small>
               </div>
             </div>
           ))}
@@ -36,23 +48,36 @@ export default function Chat() {
           className="flex items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault()
-            const { text } = formData(e)
-            e.currentTarget.reset()
+            if (busy || !text.trim()) return
+            const history =
+              provider === 'groq'
+                ? messages.slice(-3).map((m) => ({
+                    text: m.text,
+                    reply: m.answer.reply.slice(0, 2000),
+                  }))
+                : []
             run(
-              () => api.chat({ text, language: lang }),
-              (reply) => set([...messages, { text, reply }]),
+              () => api.chat({ text, language: lang, provider, history }),
+              (answer) => {
+                set([...messages, { text, answer }])
+                setText('')
+              },
             )
           }}
         >
           <div className="flex-1">
             <Input
               name="text"
+              value={text}
+              onChange={(e) => setText(e.target.value)}
+              maxLength={1000}
+              disabled={busy}
               required
               aria-label="Message"
               placeholder={t('Type a message', 'संदेश लिखें')}
             />
           </div>
-          <Button type="submit" disabled={busy}>
+          <Button type="submit" disabled={busy || !text.trim()}>
             {t('Send', 'भेजें')}
           </Button>
         </form>

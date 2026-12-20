@@ -6,7 +6,9 @@ Reads no external contracts. Publishes PatientCase. See the frozen contracts in 
 
 ## Development
 
-From the repo root run npm install, copy .env.example to .env, run npm run seed, then npm run dev. With VITE_USE_MOCKS=true the client reads local JSON and only authentication needs the server. Set VITE_USE_MOCKS=false and restart Vite for HTTP. Replace the server stubs with real services inside this module. Use synthetic data only.
+From the repo root run npm install, copy .env.example to .env, run npm run seed, then npm run dev. With VITE_USE_MOCKS=true the client reads local JSON for sample mode. Set VITE_USE_MOCKS=false and restart Vite for HTTP. Authentication and the optional Groq AI tab always use the server. Use synthetic data only.
+
+Set GROQ_API_KEY in the root .env and restart the server to enable Groq. Both /chat and /reports accept `{provider:"groq", language:"hi"|"en", text:string}` and return `{reply,language}` inside the standard response. Chat accepts up to 1,000 characters and three optional history pairs with text and reply. Reports accept up to 6,000 characters of pasted sample text. The server sends this content to Groq. Leave out all identifying information. Run `node --test modules/m1-intake/server/services/groq.test.js` for offline coverage.
 
 ## Pages
 
@@ -34,14 +36,15 @@ intake_cases, intake_reports, intake_chats, intake_schemes, intake_generics
 
 ## TODOs
 
-- [ ] Connect multilingual guidance and urgency screening.
+- [x] Connect multilingual Groq chat and report text summaries.
+- [ ] Validate urgency screening with clinicians.
 - [ ] Validate intake and attach patient reports.
 - [ ] Show extracted values and source pages.
 - [ ] Request eligibility evidence with consent.
 - [ ] Search verified medicine prices.
 - [ ] Display a saved case with triage status.
 - [ ] Show verified nearby emergency services.
-- [ ] Generate safe bilingual replies.
+- [ ] Review guidance quality in both languages.
 - [ ] Persist a user-owned case.
 - [ ] Authorize case access.
 - [ ] Extract and summarize reports.

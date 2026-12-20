@@ -6,10 +6,10 @@ import { responses } from '../../mocks/responses.js'
 const router = Router()
 router.use(requireAuth)
 function guidance(task) {
-  return asyncHandler(async (req,res) => {
-    if(req.body?.provider !== 'groq') return ok(res,responses[task](req.body))
-    res.set('Cache-Control','no-store')
-    return ok(res,await complete(task,req.body))
+  return asyncHandler(async (req, res) => {
+    if (req.body?.provider !== 'groq') return ok(res, responses[task](req.body))
+    res.set('Cache-Control', 'no-store')
+    return ok(res, await complete(task, req.body))
   })
 }
 // TODO(M1): Validate multilingual guidance with clinical reviewers.
