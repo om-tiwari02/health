@@ -1,0 +1,6 @@
+{
+  "name": "@mod/m1-intake",
+  "type": "module",
+  "private": true,
+  "dependencies": {}
+}

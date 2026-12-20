@@ -1,0 +1,287 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+@layer base {
+  body {
+    @apply text-ink bg-[#f5f9fa] antialiased;
+    font-family: 'DM Sans Variable', sans-serif;
+  }
+  h1 {
+    @apply text-3xl sm:text-4xl font-bold tracking-tight;
+  }
+  h2 {
+    @apply text-xl font-bold tracking-tight;
+  }
+  p {
+    @apply text-slate-600 leading-relaxed;
+  }
+  :focus-visible {
+    outline: 3px solid #2188ce;
+    outline-offset: 3px;
+  }
+  button:disabled {
+    @apply opacity-60 cursor-wait;
+  }
+  svg {
+    flex-shrink: 0;
+  }
+  th,
+  td {
+    @apply p-4 text-left border-b;
+  }
+  th {
+    @apply bg-slate-50 text-sm;
+  }
+  table {
+    @apply w-full;
+  }
+  input[type='range'],
+  input[type='checkbox'] {
+    accent-color: #006e64;
+  }
+}
+@layer components {
+  .wrap {
+    @apply max-w-6xl px-4 sm:px-8 mx-auto;
+  }
+  .brand {
+    @apply flex items-center shrink-0 text-[27px] font-extrabold tracking-[-.05em];
+  }
+  .brand span {
+    @apply text-brand;
+  }
+  .brand img {
+    @apply mr-2.5;
+  }
+  .stack {
+    @apply flex flex-col gap-5 min-w-0;
+  }
+  .two {
+    @apply grid md:grid-cols-2 gap-5;
+  }
+  .row {
+    @apply flex flex-wrap items-center gap-3;
+  }
+  .card {
+    @apply min-w-0 bg-white border border-slate-200 rounded-2xl p-5 sm:p-7 shadow-sm;
+  }
+  .field {
+    @apply block min-w-0 text-[15px] font-semibold;
+  }
+  .field > span + span,
+  .field > .relative,
+  .field > input {
+    @apply mt-2;
+  }
+  .control {
+    @apply w-full font-normal text-base bg-white rounded-xl border border-[#cddada] px-4 py-3 placeholder:text-[#79888e] focus:border-brand focus:ring-2 focus:ring-teal-100 focus:outline-none;
+  }
+  .field-icon {
+    @apply absolute top-1/2 -translate-y-1/2 left-4 text-[#688087];
+  }
+  .btn {
+    @apply inline-flex justify-center items-center gap-2.5 rounded-xl px-5 py-3 font-bold transition-colors;
+  }
+  .primary {
+    @apply text-white bg-brand hover:bg-teal-800;
+  }
+  .secondary {
+    @apply bg-teal-50 text-teal-900 hover:bg-teal-100;
+  }
+  .danger {
+    @apply bg-red-700 text-white hover:bg-red-800;
+  }
+  .badge {
+    @apply inline-block rounded-full px-3 py-1 text-sm font-semibold;
+  }
+  .mint {
+    @apply bg-teal-50 text-teal-800;
+  }
+  .amber {
+    @apply bg-amber-50 text-amber-900;
+  }
+  .tabs {
+    @apply inline-flex w-fit bg-slate-100 p-1 rounded-xl text-sm font-semibold;
+  }
+  .tabs button {
+    @apply flex items-center justify-center gap-2 px-3 py-1.5 rounded-lg text-slate-600;
+  }
+  .tabs button[aria-pressed='true'] {
+    @apply bg-white text-brand shadow-sm;
+  }
+  .auth {
+    @apply bg-white min-h-dvh grid lg:grid-cols-2 lg:p-5;
+  }
+  .scene {
+    @apply hidden lg:flex relative flex-col items-start overflow-hidden rounded-[28px] bg-[#def4ef];
+    padding: clamp(28px, 3vw, 60px) 8%;
+    min-height: 670px;
+    background: linear-gradient(#e1f5ef, #d6f3ee 50%, #b2e6e3);
+  }
+  .art {
+    position: absolute;
+    width: 100%;
+    bottom: 0;
+    left: 0;
+    max-height: 57%;
+    object-fit: fill;
+  }
+  .pitch {
+    position: relative;
+    z-index: 1;
+    margin-top: clamp(42px, 7vh, 110px);
+  }
+  .pitch h1 {
+    font-size: clamp(48px, min(4.45vw, 7.4vh), 86px);
+    line-height: 1.09;
+    letter-spacing: -0.05em;
+  }
+  .pitch em {
+    font-family: Lora, serif;
+    font-weight: 600;
+    color: #00786b;
+    letter-spacing: -0.05em;
+  }
+  .pitch p {
+    margin-top: 20px;
+    max-width: 26em;
+    font-size: clamp(17px, 1.32vw, 22px);
+    color: #335b60;
+  }
+  .signin {
+    @apply flex flex-col px-5 sm:px-12 lg:px-6;
+  }
+  .signin header {
+    @apply flex items-center justify-between lg:justify-end pt-6 lg:pt-4 lg:pr-4;
+  }
+  .authbox {
+    @apply w-full mx-auto my-auto py-12 max-w-[420px];
+  }
+  .authbox h1 {
+    @apply text-[36px] leading-tight tracking-[-.04em];
+  }
+  .authbox .btn {
+    min-height: 52px;
+  }
+  .separator {
+    @apply flex items-center gap-4 text-sm font-medium text-slate-500 mt-9 mb-5;
+  }
+  .separator:after,
+  .separator:before {
+    content: '';
+    height: 1px;
+    background: #dce6e6;
+    flex: 1;
+  }
+  .demo {
+    @apply rounded-xl border border-[#d7e2e2] flex flex-col items-center gap-2 py-3 text-[13px] sm:text-sm font-semibold hover:border-brand hover:shadow-sm transition;
+  }
+  .demo span,
+  .symbol,
+  .avatar {
+    @apply rounded-full h-9 w-9 bg-[#def6ee] text-brand flex items-center justify-center font-bold;
+  }
+  .demo:nth-child(2) span,
+  .module:nth-child(2) .symbol {
+    @apply bg-blue-50 text-blue-700;
+  }
+  .demo:nth-child(3) span,
+  .module:nth-child(3) .symbol {
+    @apply bg-violet-50 text-violet-700;
+  }
+  .bar {
+    @apply flex items-center gap-3 sm:gap-5 flex-wrap py-4;
+  }
+  .bar nav {
+    @apply hidden lg:flex items-center lg:mr-auto gap-1 font-semibold;
+  }
+  .bar nav.open {
+    @apply flex max-lg:order-last max-lg:w-full flex-wrap;
+  }
+  .bar nav a,
+  .subnav a {
+    @apply px-3 py-2 rounded-lg text-slate-600 hover:text-brand;
+  }
+  .bar nav .active,
+  .subnav .active {
+    @apply bg-teal-50 text-brand;
+  }
+  .subnav {
+    @apply flex flex-wrap text-sm font-bold gap-1 bg-white rounded-xl border p-2;
+  }
+  .hero {
+    @apply rounded-3xl px-6 sm:px-10 py-12 bg-[#d9f3ed];
+    background-image: linear-gradient(to right, #d9f3ed 52%, transparent 70%), url('/bhopal.svg');
+    background-size: 100% 100%, auto 155%;
+    background-position: right 60%;
+    background-repeat: no-repeat;
+  }
+  .hero p {
+    @apply mt-2 text-lg;
+  }
+  .module {
+    @apply flex gap-4 items-start hover:border-teal-500 transition;
+  }
+  .module > svg {
+    @apply ml-auto text-brand;
+  }
+  .symbol {
+    @apply rounded-xl h-12 w-12 shrink-0;
+  }
+  .module:nth-child(4) .symbol {
+    @apply bg-orange-50 text-orange-800;
+  }
+  @media (max-width: 700px) {
+    .hero {
+      background-image: linear-gradient(to right, #d9f3ed 0%, transparent 42%), url('/bhopal.svg');
+      background-size: 100% 100%, auto 145px;
+      background-position: bottom right;
+      padding-bottom: 130px;
+    }
+    .brand {
+      font-size: 21px;
+    }
+    .brand img {
+      width: 32px;
+      height: 32px;
+      margin-right: 5px;
+    }
+    .bar {
+      gap: 7px;
+    }
+    .tabs button {
+      padding: 6px 8px;
+    }
+    .bar .tabs svg {
+      display: none;
+    }
+    .bar .brand {
+      margin-right: auto;
+    }
+    .avatar {
+      height: 30px;
+      width: 30px;
+    }
+    .module {
+      gap: 10px;
+    }
+    .module h2 {
+      font-size: 18px;
+    }
+  }
+  @media (max-height: 810px) and (min-width: 1024px) {
+    .pitch {
+      margin-top: 32px;
+    }
+    .pitch h1 {
+      font-size: 48px;
+    }
+    .pitch p {
+      font-size: 16px;
+      margin-top: 14px;
+    }
+    .authbox {
+      padding-block: 24px;
+    }
+  }
+}

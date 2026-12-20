@@ -1,0 +1,10 @@
+{
+  "slotId": "S101",
+  "facilityId": "F1",
+  "procedureId": "P1",
+  "date": "2027-03-12",
+  "packagePrice": 14500,
+  "inclusions": ["Lens", "Surgery", "Day care"],
+  "exclusions": ["Pre-operative tests", "Medicines"],
+  "status": "open"
+}

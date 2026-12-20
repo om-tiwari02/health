@@ -1,0 +1,20 @@
+[
+  {
+    "role": "patient",
+    "name": "Asha Sharma",
+    "email": "patient@carenav.test",
+    "password": "CareDemo123!"
+  },
+  {
+    "role": "hospital_admin",
+    "name": "Ravi Singh",
+    "email": "hospital@carenav.test",
+    "password": "CareDemo123!"
+  },
+  {
+    "role": "platform_admin",
+    "name": "Om",
+    "email": "platform@carenav.test",
+    "password": "CareDemo123!"
+  }
+]

@@ -1,0 +1,22 @@
+{
+  "caseId": "C101",
+  "userId": "demo-patient",
+  "problemText": "I would like to compare cataract surgery costs.",
+  "language": "en",
+  "specialty": "Ophthalmology",
+  "procedureId": "P1",
+  "urgency": "planned",
+  "budget": 20000,
+  "city": "Bhopal",
+  "reportSummary": "Sample eye consultation report",
+  "eligibleSchemes": [
+    {
+      "name": "Ayushman Bharat PM-JAY",
+      "reason": "Demo household match"
+    },
+    {
+      "name": "MP State Assistance",
+      "reason": "Sample residence match"
+    }
+  ]
+}

@@ -1,0 +1,7 @@
+{
+  "bookingId": "B101",
+  "caseId": "C101",
+  "slotId": "S101",
+  "lockedPrice": 14500,
+  "status": "Confirmed"
+}

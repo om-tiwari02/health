@@ -1,0 +1,72 @@
+[
+  {
+    "slotId": "S101",
+    "facilityId": "F1",
+    "procedureId": "P1",
+    "date": "2027-03-12",
+    "packagePrice": 14500,
+    "inclusions": ["Lens", "Surgery", "Day care"],
+    "exclusions": ["Pre-operative tests", "Medicines"],
+    "status": "open"
+  },
+  {
+    "slotId": "S102",
+    "facilityId": "F2",
+    "procedureId": "P1",
+    "date": "2027-03-12",
+    "packagePrice": 8500,
+    "inclusions": ["Consultation", "Procedure"],
+    "exclusions": ["Pre-operative tests", "Medicines"],
+    "status": "open"
+  },
+  {
+    "slotId": "S103",
+    "facilityId": "F4",
+    "procedureId": "P4",
+    "date": "2027-03-12",
+    "packagePrice": 1400,
+    "inclusions": ["Consultation", "Procedure"],
+    "exclusions": ["Pre-operative tests", "Medicines"],
+    "status": "open"
+  },
+  {
+    "slotId": "S104",
+    "facilityId": "F5",
+    "procedureId": "P7",
+    "date": "2027-03-12",
+    "packagePrice": 7500,
+    "inclusions": ["Consultation", "Procedure"],
+    "exclusions": ["Pre-operative tests", "Medicines"],
+    "status": "open"
+  },
+  {
+    "slotId": "S105",
+    "facilityId": "F7",
+    "procedureId": "P1",
+    "date": "2027-03-12",
+    "packagePrice": 9000,
+    "inclusions": ["Consultation", "Procedure"],
+    "exclusions": ["Pre-operative tests", "Medicines"],
+    "status": "open"
+  },
+  {
+    "slotId": "S106",
+    "facilityId": "F8",
+    "procedureId": "P10",
+    "date": "2027-03-12",
+    "packagePrice": 500,
+    "inclusions": ["Consultation", "Procedure"],
+    "exclusions": ["Pre-operative tests", "Medicines"],
+    "status": "open"
+  },
+  {
+    "slotId": "S107",
+    "facilityId": "F10",
+    "procedureId": "P1",
+    "date": "2027-03-12",
+    "packagePrice": 19500,
+    "inclusions": ["Consultation", "Procedure"],
+    "exclusions": ["Pre-operative tests", "Medicines"],
+    "status": "open"
+  }
+]

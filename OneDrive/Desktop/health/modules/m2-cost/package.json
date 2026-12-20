@@ -1,0 +1,6 @@
+{
+  "name": "@mod/m2-cost",
+  "type": "module",
+  "private": true,
+  "dependencies": {}
+}

@@ -1,0 +1,112 @@
+[
+  {
+    "name": "Lakeview Trust Hospital",
+    "facilityId": "F1",
+    "area": "Shyamla Hills",
+    "lat": 23.238,
+    "lng": 77.382,
+    "category": "Charity",
+    "specialties": ["Ophthalmology", "Radiology"],
+    "ayushmanEmpanelled": true,
+    "emergency": true
+  },
+  {
+    "name": "Arera Community Hospital",
+    "facilityId": "F2",
+    "area": "Arera Colony",
+    "lat": 23.21,
+    "lng": 77.432,
+    "category": "Government",
+    "specialties": ["Ophthalmology", "Orthopaedics", "Obstetrics"],
+    "ayushmanEmpanelled": true,
+    "emergency": true
+  },
+  {
+    "name": "Central Eye Centre",
+    "facilityId": "F3",
+    "area": "MP Nagar",
+    "lat": 23.232,
+    "lng": 77.434,
+    "category": "Private",
+    "specialties": ["Ophthalmology"],
+    "ayushmanEmpanelled": false,
+    "emergency": false
+  },
+  {
+    "name": "Narmada Diagnostic Clinic",
+    "facilityId": "F4",
+    "area": "Kolar Road",
+    "lat": 23.178,
+    "lng": 77.411,
+    "category": "Private",
+    "specialties": ["Radiology", "Pathology"],
+    "ayushmanEmpanelled": false,
+    "emergency": false
+  },
+  {
+    "name": "Sakhi Women’s Hospital",
+    "facilityId": "F5",
+    "area": "New Market",
+    "lat": 23.235,
+    "lng": 77.398,
+    "category": "Government",
+    "specialties": ["Obstetrics", "Pathology"],
+    "ayushmanEmpanelled": true,
+    "emergency": false
+  },
+  {
+    "name": "Gulmohar Dental Care",
+    "facilityId": "F6",
+    "area": "Gulmohar",
+    "lat": 23.187,
+    "lng": 77.435,
+    "category": "Private",
+    "specialties": ["Dentistry"],
+    "ayushmanEmpanelled": false,
+    "emergency": false
+  },
+  {
+    "name": "Savera Medical College",
+    "facilityId": "F7",
+    "area": "Bairagarh",
+    "lat": 23.272,
+    "lng": 77.352,
+    "category": "Government",
+    "specialties": ["Ophthalmology", "Dentistry", "Orthopaedics", "Radiology"],
+    "ayushmanEmpanelled": true,
+    "emergency": true
+  },
+  {
+    "name": "Udaan Rehab Centre",
+    "facilityId": "F8",
+    "area": "BHEL",
+    "lat": 23.247,
+    "lng": 77.473,
+    "category": "Private",
+    "specialties": ["Physiotherapy"],
+    "ayushmanEmpanelled": false,
+    "emergency": false
+  },
+  {
+    "name": "Shanti Mission Clinic",
+    "facilityId": "F9",
+    "area": "Old City",
+    "lat": 23.267,
+    "lng": 77.403,
+    "category": "Charity",
+    "specialties": ["Pathology", "Physiotherapy"],
+    "ayushmanEmpanelled": true,
+    "emergency": false
+  },
+  {
+    "name": "Vindhya Multispeciality",
+    "facilityId": "F10",
+    "area": "Saket Nagar",
+    "lat": 23.207,
+    "lng": 77.454,
+    "category": "Private",
+    "specialties": ["Ophthalmology", "Radiology", "Orthopaedics", "Obstetrics"],
+    "ayushmanEmpanelled": true,
+    "emergency": true
+  }
+]

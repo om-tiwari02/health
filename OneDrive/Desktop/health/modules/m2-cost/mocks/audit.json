@@ -1,0 +1,7 @@
+{
+  "auditId": "A101",
+  "estimateHigh": 19000,
+  "lockedPrice": 14500,
+  "billAmount": 21500,
+  "reason": "Sample bill includes a duplicate day-care charge and a separate package fee."
+}

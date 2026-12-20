@@ -1,0 +1,9 @@
+{
+  "name": "@mod/m3-discover",
+  "type": "module",
+  "private": true,
+  "dependencies": {
+    "leaflet": "^1.9.4",
+    "react-leaflet": "^4.2.1"
+  }
+}

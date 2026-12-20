@@ -1,0 +1,52 @@
+[
+  {
+    "name": "Cataract surgery",
+    "procedureId": "P1",
+    "specialty": "Ophthalmology"
+  },
+  {
+    "name": "Dental extraction",
+    "procedureId": "P2",
+    "specialty": "Dentistry"
+  },
+  {
+    "name": "Root canal",
+    "procedureId": "P3",
+    "specialty": "Dentistry"
+  },
+  {
+    "name": "MRI brain",
+    "procedureId": "P4",
+    "specialty": "Radiology"
+  },
+  {
+    "name": "CT scan",
+    "procedureId": "P5",
+    "specialty": "Radiology"
+  },
+  {
+    "name": "X-ray",
+    "procedureId": "P6",
+    "specialty": "Radiology"
+  },
+  {
+    "name": "Normal delivery",
+    "procedureId": "P7",
+    "specialty": "Obstetrics"
+  },
+  {
+    "name": "Knee arthroscopy",
+    "procedureId": "P8",
+    "specialty": "Orthopaedics"
+  },
+  {
+    "name": "Blood test panel",
+    "procedureId": "P9",
+    "specialty": "Pathology"
+  },
+  {
+    "name": "Physiotherapy session",
+    "procedureId": "P10",
+    "specialty": "Physiotherapy"
+  }
+]

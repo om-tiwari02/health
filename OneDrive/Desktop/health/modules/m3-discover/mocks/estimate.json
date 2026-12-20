@@ -1,0 +1,42 @@
+{
+  "estimateId": "E101",
+  "caseId": "C101",
+  "procedureId": "P1",
+  "facilityId": "F1",
+  "low": 15000,
+  "high": 19000,
+  "confidence": "medium",
+  "lineItems": [
+    {
+      "label": "Surgeon & theatre",
+      "low": 9000,
+      "high": 11000,
+      "source": "Demo rate card"
+    },
+    {
+      "label": "Lens",
+      "low": 5000,
+      "high": 6500,
+      "source": "Sample package"
+    },
+    {
+      "label": "Day care",
+      "low": 1000,
+      "high": 1500,
+      "source": "Demo rate card"
+    }
+  ],
+  "additionalExpenses": [
+    {
+      "label": "Pre-operative tests",
+      "low": 400,
+      "high": 600
+    },
+    {
+      "label": "Follow-up visit",
+      "low": 300,
+      "high": 500
+    }
+  ],
+  "label": "Indicative estimate"
+}

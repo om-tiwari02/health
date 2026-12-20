@@ -1,0 +1,6 @@
+{
+  "name": "@mod/m4-care",
+  "type": "module",
+  "private": true,
+  "dependencies": {}
+}

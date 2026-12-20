@@ -1,0 +1,50 @@
+[
+  {
+    "name": "Lakeview Trust Hospital",
+    "facilityId": "F1",
+    "area": "Shyamla Hills",
+    "lat": 23.238,
+    "lng": 77.382,
+    "category": "Charity",
+    "specialties": ["Ophthalmology", "Radiology"],
+    "ayushmanEmpanelled": true,
+    "emergency": true,
+    "km": 2
+  },
+  {
+    "name": "Arera Community Hospital",
+    "facilityId": "F2",
+    "area": "Arera Colony",
+    "lat": 23.21,
+    "lng": 77.432,
+    "category": "Government",
+    "specialties": ["Ophthalmology", "Orthopaedics", "Obstetrics"],
+    "ayushmanEmpanelled": true,
+    "emergency": true,
+    "km": 4
+  },
+  {
+    "name": "Savera Medical College",
+    "facilityId": "F7",
+    "area": "Bairagarh",
+    "lat": 23.272,
+    "lng": 77.352,
+    "category": "Government",
+    "specialties": ["Ophthalmology", "Dentistry", "Orthopaedics", "Radiology"],
+    "ayushmanEmpanelled": true,
+    "emergency": true,
+    "km": 7
+  },
+  {
+    "name": "Vindhya Multispeciality",
+    "facilityId": "F10",
+    "area": "Saket Nagar",
+    "lat": 23.207,
+    "lng": 77.454,
+    "category": "Private",
+    "specialties": ["Ophthalmology", "Radiology", "Orthopaedics", "Obstetrics"],
+    "ayushmanEmpanelled": true,
+    "emergency": true,
+    "km": 9
+  }
+]
