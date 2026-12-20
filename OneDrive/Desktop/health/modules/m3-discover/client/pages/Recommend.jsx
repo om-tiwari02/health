@@ -20,7 +20,7 @@ export default function Recommend() {
           </h2>
         </Link>
         <p>
-          {t('Why?', 'क्यों?')} {f.why}
+          {t('Why?', 'क्यों?')} {f.why || t('Not available', 'उपलब्ध नहीं')}
         </p>
       </Card>
     ))

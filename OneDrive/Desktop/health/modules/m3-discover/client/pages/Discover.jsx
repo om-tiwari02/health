@@ -13,9 +13,9 @@ import {
   DisclaimerBanner,
   Resource,
   formData,
-  money,
 } from '@base/ui'
 import { useApi } from '../api'
+import { moneyM3 } from '../utils'
 // TODO(M3): Replace local list filters with geolocated catalog queries.
 import Map from '../components/Map'
 export default function Discover() {
@@ -122,18 +122,21 @@ export default function Discover() {
                 <div>
                   <h2>{f.name}</h2>
                   <p>
-                    {f.area} · {f.km} km · ★ {f.rating}
+                    {f.area !== null && f.area !== undefined ? f.area : t('Not available', 'उपलब्ध नहीं')} ·
+                    {f.km !== null && f.km !== undefined ? f.km + ' km' : t('Not available', 'उपलब्ध नहीं')} ·
+                    ★ {f.rating !== null && f.rating !== undefined ? f.rating : t('Not available', 'उपलब्ध नहीं')}
                   </p>
                 </div>
                 <div className="row">
-                  <Badge>{f.category}</Badge>
-                  {f.ayushmanEmpanelled && <Badge>Ayushman</Badge>}
-                  {!f.verified && <Badge tone="amber">{t('Unverified', 'असत्यापित')}</Badge>}
+                  <Badge>{f.category !== null && f.category !== undefined ? f.category : t('Not available', 'उपलब्ध नहीं')}</Badge>
+                  {f.ayushmanEmpanelled === true && <Badge>Ayushman</Badge>}
+                  {f.verified === false && <Badge tone="amber">{t('Unverified', 'असत्यापित')}</Badge>}
+                  <Badge tone={f.dataSource === 'synthetic-demo' ? 'mint' : 'slate'}>{f.dataSource === 'synthetic-demo' ? t('Demo', 'डेमो') : t('OSM', 'ओपन स्ट्रीट मैप')}</Badge>
                 </div>
-                <p>{f.specialties.join(', ')}</p>
+                <p>{f.specialties && f.specialties.length > 0 ? f.specialties.join(', ') : t('Not available', 'उपलब्ध नहीं')}</p>
                 <b>
-                  {money(f.low)} – {money(f.high)} ·{' '}
-                  {f.open ? t('Open slot', 'खाली स्लॉट') : t('Full', 'भरा हुआ')}
+                  {moneyM3(f.low)} – {moneyM3(f.high)} ·{' '}
+                  {f.open === true ? t('Open slot', 'खाली स्लॉट') : f.open === false ? t('Full', 'भरा हुआ') : t('Not available', 'उपलब्ध नहीं')}
                 </b>
                 <div className="row justify-between mt-auto">
                   <label>
