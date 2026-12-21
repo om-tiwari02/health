@@ -1,4 +1,4 @@
-import { production, root } from './config.js'
+import { production } from './config.js'
 import { isInternal } from './internalFetch.js'
 import { prepareLiveDatabase } from './live.js'
 import { join } from 'node:path'
@@ -7,7 +7,7 @@ import mongoose from 'mongoose'
 import account from './account.js'
 import express from 'express'
 import cors from 'cors'
-import helmet from 'helmet'
+import { dist, mountFrontend, securityHeaders } from './frontend.js'
 import morgan from 'morgan'
 import auth, { requireAuth, requireRole } from './auth.js'
 import { Facility, Procedure } from './models.js'
@@ -16,30 +16,13 @@ import { mountModules } from './loader.js'
 import { errorHandler, fail } from './http.js'
 export async function createApp() {
   const app = express()
-  const dist = join(root, 'base/client/dist')
   if (production) {
     await access(join(dist, 'index.html'))
     await prepareLiveDatabase()
     if (process.env.TRUSTED_PROXY) app.set('trust proxy', process.env.TRUSTED_PROXY)
   }
   app.use(
-    helmet({
-      contentSecurityPolicy: {
-        directives: {
-          'worker-src': ["'self'", 'blob:'],
-          'script-src': ["'self'", "'wasm-unsafe-eval'"],
-          'img-src': [
-            "'self'",
-            'data:',
-            'blob:',
-            'https://tile.openstreetmap.org',
-            'https://*.tile.openstreetmap.org',
-          ],
-          'frame-ancestors': ["'none'"],
-        },
-      },
-      referrerPolicy: { policy: 'strict-origin' },
-    }),
+    securityHeaders(),
     (req, res, next) => {
       res.set('Cache-Control', 'no-store')
       next()
@@ -104,12 +87,7 @@ export async function createApp() {
     for (const name of ['intake', 'cost', 'discover', 'care'])
       if (!app.locals.modules.has(name)) throw Error('Missing module ' + name)
     app.use('/api', (req, res, next) => next(fail(404, 'NOT_FOUND', 'Endpoint not found')))
-    app.use(express.static(dist, { index: false, redirect: false }))
-    app.get('/{*splat}', (req, res, next) =>
-      req.accepts('html') && !req.path.startsWith('/assets/')
-        ? res.sendFile(join(dist, 'index.html'))
-        : next(),
-    )
+    mountFrontend(app)
   }
   app.use((req, res, next) => next(fail(404, 'NOT_FOUND', 'Endpoint not found')))
   app.use(errorHandler)

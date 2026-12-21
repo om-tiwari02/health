@@ -9,6 +9,12 @@ if (process.env.NODE_ENV !== 'production') dotenv.config({ path: path.join(root,
 export const production = process.env.NODE_ENV === 'production'
 if (production) {
   const env = process.env
+  if (env.VERCEL === '1') {
+    // Never load a developer machine's encrypted Gmail file on the host.
+    env.SMTP_GMAIL_LOCAL = 'false'
+    if (!env.APP_ORIGIN && env.VERCEL_ENV === 'production' && env.VERCEL_PROJECT_PRODUCTION_URL)
+      env.APP_ORIGIN = 'https://' + env.VERCEL_PROJECT_PRODUCTION_URL
+  }
   if (!env.MONGO_URI && env.MONGODB_URI) env.MONGO_URI = env.MONGODB_URI
   const invalid = []
   if (!/^mongodb(\+srv)?:\/\/.+\/[\w-]+(?:\?|$)/.test(env.MONGO_URI || ''))

@@ -4,6 +4,8 @@ Updated 21 Dec 2026. Tick marks record the last successful check in the specifie
 
 ## Verified locally
 
+- [x] The Vercel Node startup tests confirmed static pages and icons survive missing API settings. Missing secrets return API 503. Valid settings with a temporary replica set returned readiness 200.
+
 - [x] Seva AI in chat and report summary. Targeted lint and four service tests passed. Live fictional examples covered a Hinglish department suggestion, unrelated coding refusal, sample CBC result selection and an unrelated sports request. Chrome verified the tabs, consent and report refusal with a temporary database.
 - [x] Chrome displayed Arogya AI for rules-based chat and Vaidya AI for browser-based report highlights, including the submit button and result heading. Lint passed for the three changed files.
 - [x] Production dependency audit (`npm audit --omit=dev`) reported zero known vulnerabilities on 21 Dec 2026.

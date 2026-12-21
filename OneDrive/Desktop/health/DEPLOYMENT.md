@@ -2,6 +2,14 @@
 
 See [the release checklist](CHECKLIST.md) for completed checks and remaining work. Use the commands below for relevant changes.
 
+## Vercel startup
+
+Use the GitHub root directory `OneDrive/Desktop/health`, the Node server start command `npm start` and the build command `npm run build`. Keep the Vercel system environment variables enabled. Set the variables listed below in the Production environment. Set `APP_ORIGIN` to the exact public HTTPS origin, for example `https://health-vert-three.vercel.app`. If omitted on production, the server can use Vercel's `VERCEL_PROJECT_PRODUCTION_URL`.
+
+Set `SMTP_GMAIL_LOCAL=false` and use a new Gmail app password as `SMTP_PASS`. The local encrypted credentials file cannot be used by Vercel. For a fresh database create one private `REPORT_KEY` with 32 random bytes in hex and retain it securely across redeployments. Keep any existing production key for encrypted records. Never put these values in Git or a client variable.
+
+Redeploy after environment changes. The homepage and `/livez` can respond while the API is unavailable. Check `/readyz` for HTTP 200 and inspect the Vercel runtime logs for configuration or connection errors on 503. After a frontend build, the targeted startup tests are `node base/server/test/vercel.integration.js --missing` and `node base/server/test/vercel.integration.js`.
+
 The local developer server runs with development accounts. Use non-personal records until a clinical and privacy review, staff verification, backup restore drill and staging checks are complete. A public listing alone never authorizes appointments.
 
 ## Verify the release
