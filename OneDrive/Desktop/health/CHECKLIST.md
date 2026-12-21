@@ -4,11 +4,10 @@ Updated 21 Dec 2026. Tick marks record the last successful check in the specifie
 
 ## Verified locally
 
-- [x] Targeted intake tests passed for distinct Hindi and Hinglish replies, historical medicine pack prices, unmatched strengths, report terms and emergency rules. A mobile-width browser checked both Seva AI tabs, opt-in, separate chat histories and the missing-key state. Live Groq checks used fictional questions only.
+- [x] Arogya AI and Vaidya AI now use automatic fallback for recognized medical terms. Seven service checks passed. A mobile Chrome check verified that a fictional report sent only a test ID and language to the app server, with no original text or results. Groq returned definitions in Hindi and English.
 
 - [x] The Vercel Node startup tests confirmed static pages and icons survive missing API settings. Missing secrets return API 503. Valid settings with a temporary replica set returned readiness 200.
 
-- [x] Seva AI in chat and report summary. Targeted lint and four service tests passed. Live fictional examples covered a Hinglish department suggestion, unrelated coding refusal, sample CBC result selection and an unrelated sports request. Chrome verified the tabs, consent and report refusal with a temporary database.
 - [x] Chrome displayed Arogya AI for rules-based chat and Vaidya AI for browser-based report highlights, including the submit button and result heading. Lint passed for the three changed files.
 - [x] Production dependency audit (`npm audit --omit=dev`) reported zero known vulnerabilities on 21 Dec 2026.
 - [x] Traced the 401 to the development demo credentials. The repo's demo passwords changed. Atlas still has the matching demo patient and role but rejects the current fixture password. Discovery and document browser tests now use an isolated database. The new login helper returned HTTP 200 using local MongoDB. The original Atlas demo account remains unchanged and still rejects that fixture. It is not required for deployment.

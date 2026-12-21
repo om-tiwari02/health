@@ -3,7 +3,7 @@ export function providerStatus(env = process.env) {
   const production = env.NODE_ENV === 'production'
   const allowed = env.ALLOW_EXTERNAL_AI?.trim().toLowerCase()
   const photo = configured && (!production || allowed === 'true')
-  // The Vercel deployment offers consented text only. An explicit operator opt-out wins.
+  // The automatic fallback accepts only fixed public concepts. Photos have a separate gate.
   const textEnabled =
     !production ||
     allowed === 'true' ||

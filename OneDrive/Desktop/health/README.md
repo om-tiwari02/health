@@ -62,9 +62,9 @@ Report explanations use [MedlinePlus CBC](https://medlineplus.gov/lab-tests/comp
 
 ## Optional Groq integration
 
-Set `GROQ_API_KEY` in the root `.env` and restart the API. Never prefix this secret with VITE_. The default model is `openai/gpt-oss-20b`. Set `GROQ_MODEL` to override it. Keep this integration local because development accounts can use the configured quota.
+Set `GROQ_API_KEY` in the root `.env` and restart the API. Never prefix this secret with VITE_. The default model is `openai/gpt-oss-20b`. Set `GROQ_MODEL` to override it. Set ALLOW_EXTERNAL_AI=false to disable external processing in production.
 
-Sign in as a patient, open Guidance → Chat or Report summary and select Groq AI. This opt-in uses Express even when browser mocks are enabled. Use non-personal text only. Chat sends the current message and up to three previous exchanges. Report summary accepts pasted or locally extracted text. Without a key, local chat uses specialty rules and report review highlights values and common lab terms on-device. Groq selects a specialty or report line numbers. Responses are rendered through the same constrained templates. See [the module guide](modules/m1-intake/README.md).
+Arogya AI handles patient chat and Vaidya AI explains reviewed report text on the device. Built-in rules answer common questions. The automatic Groq fallback takes standard medical names from a fixed catalog. It receives no verbatim chat, history, lab values, patient identifiers or report files. Photo description has separate settings and consent. See [the module guide](modules/m1-intake/README.md).
 
 ## Local-only development accounts
 

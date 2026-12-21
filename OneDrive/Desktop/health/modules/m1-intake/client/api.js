@@ -8,9 +8,7 @@ export function useApi() {
       mock ? (await import('../mocks/procedures.json')).default : http.get('/intake/procedures'),
     cases: async () => (mock ? [] : http.get('/intake/cases')),
     chat: async (input = {}) =>
-      mock && input.provider !== 'groq'
-        ? structuredClone(responses.chat(input))
-        : http.post('/intake/chat', input),
+      mock ? structuredClone(responses.chat(input)) : http.post('/intake/chat', input),
     create: async (input = {}) =>
       mock ? structuredClone(responses.create(input)) : http.post('/intake/cases', input),
     caseById: async (input = {}) =>
@@ -18,9 +16,7 @@ export function useApi() {
         ? structuredClone(responses.caseById(input))
         : http.get('/intake/cases/' + encodeURIComponent(input.id)),
     report: async (input = {}) =>
-      mock && input.provider !== 'groq'
-        ? structuredClone(responses.report(input))
-        : http.post('/intake/reports', input),
+      mock ? structuredClone(responses.report(input)) : http.post('/intake/reports', input),
     guide: async (caseId) =>
       mock
         ? { screening: {}, guides: [], procedureId: '' }

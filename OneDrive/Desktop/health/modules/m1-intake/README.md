@@ -8,7 +8,7 @@ Reads no external contracts. Publishes PatientCase. See the frozen contracts in 
 
 Run npm install, copy .env.example to .env, then run npm run seed and npm run dev from the repository root. The default VITE_USE_MOCKS=false uses Express and MongoDB. Set true and restart Vite for standalone fixtures. Intake saves cases and matches scheme leads to patient inputs. File reading is local. Groq chat and summaries require a server key. Use only synthetic data.
 
-Set GROQ_API_KEY in the root .env and restart the server to enable Groq. Both /chat and /reports accept `{provider:"groq", consent:true, language:"hi"|"en", text:string}` and return `{reply,language,disclaimer}` inside the standard response. Chat accepts up to 1,000 characters and three optional history pairs with text and reply. Reports accept up to 6,000 characters of reviewed text from a file or manual entry. The server sends this content to Groq. Leave out all identifying information. Run `node --test modules/m1-intake/server/services/groq.test.js` for offline coverage.
+Chat accepts text and language, plus an optional prior turn for local follow-up matching. The backend sends Groq only a canonical topic for specialty routing or a standard report term for an impersonal definition. Vaidya AI extracts up to four recognized terms in the browser. POST /reports accepts a terms array of catalog IDs and a language. Unrecognized text stays local. No Groq response is used for prices or individual diagnoses. Test name metadata and link IDs come from the [MedlinePlus medical test directory](https://medlineplus.gov/lab-tests/). Run node --test modules/m1-intake/server/services/groq.test.js to verify the provider boundary.
 
 ## Pages
 

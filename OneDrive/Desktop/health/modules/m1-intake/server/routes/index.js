@@ -14,13 +14,14 @@ import {
 } from '../../../../base/server/records.js'
 import { photoData, inspectPhoto } from '../services/photo.js'
 import { rateLimit } from 'express-rate-limit'
-import { complete } from '../services/groq.js'
+import { lookup } from '../services/groq.js'
+import { publicTests } from '../../terms.js'
 import { seal, unseal } from '../../../../base/server/vault.js'
 import { answers, screen } from '../../schemes.js'
 import { internalFetch, internalOnly, isInternal } from '../../../../base/server/internalFetch.js'
 import { redFlag, emergencyText } from '../../../../base/shared/safety.js'
 import { reportReply } from '../../../../base/shared/guidance.js'
-import { navigateConcern } from '../services/navigation.js'
+import { answerQuestion } from '../services/navigation.js'
 import { providerStatus } from '../services/providers.js'
 import { medicines } from '../services/medicines.js'
 import Case from '../models/IntakeCases.js'
@@ -65,32 +66,50 @@ router.post(
     return inspectPhoto(b)
   }),
 )
+const assistanceLimit = rateLimit({
+  windowMs: 60000,
+  limit: 25,
+  standardHeaders: true,
+  legacyHeaders: false,
+  keyGenerator: (req) => req.user.id,
+  message: { ok: false, error: { code: 'RATE_LIMIT', message: 'Please try again in a minute.' } },
+})
 for (const task of ['chat', 'report'])
   router.post(
     task === 'chat' ? '/chat' : '/reports',
+    assistanceLimit,
     route(async (req, b) => {
       const language = b.language === 'hi' ? 'hi' : 'en'
-      const history = Array.isArray(b.history) ? b.history.map((turn) => turn?.text) : []
+      const history = Array.isArray(b.history)
+        ? b.history
+            .slice(-3)
+            .map((turn) => (typeof turn?.text === 'string' ? turn.text.slice(0, 1000) : ''))
+        : []
       const disclaimer =
         language === 'hi'
           ? 'यह निदान नहीं है। डॉक्टर से पुष्टि करें।'
           : 'Guidance only. Confirm with a doctor.'
       if (redFlag(b.text, ...history))
         return { urgency: 'emergency', reply: emergencyText[language], language, disclaimer }
-      const text = string(b.text, task === 'chat' ? 1000 : 6000)
-      if (b.provider === 'groq') {
-        check(
-          providerStatus().groq,
-          task === 'chat'
-            ? 'Seva AI unavailable. Try Arogya AI.'
-            : 'Seva AI unavailable. Try Vaidya AI.',
-        )
-        check(b.consent === true, 'Agree to processing by Groq first')
-        return { ...(await complete(task, { ...b, text, language })), disclaimer }
-      }
       if (task === 'chat')
-        return { ...navigateConcern(text, language, undefined, history.at(-1)), disclaimer }
-      return { reply: reportReply(text, language), language, disclaimer }
+        return {
+          ...(await answerQuestion(string(b.text, 1000), language, history.at(-1))),
+          disclaimer,
+        }
+      // Older clients may supply raw report text. Never forward it outside the app.
+      if (b.text)
+        return { reply: reportReply(string(b.text, 6000), language), language, disclaimer }
+      check(
+        Array.isArray(b.terms) &&
+          b.terms.length > 0 &&
+          b.terms.length <= 4 &&
+          b.terms.every((id) => typeof id === 'string' && Object.hasOwn(publicTests, id)),
+        'Unknown report term',
+      )
+      const info = await Promise.all(
+        [...new Set(b.terms)].map((id) => lookup('term', id, language)),
+      )
+      return { terms: info.filter(Boolean), language, disclaimer }
     }),
   )
 router.delete(

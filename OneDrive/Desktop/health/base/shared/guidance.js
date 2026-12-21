@@ -24,7 +24,7 @@ export function reportLines(text) {
     .map((x) => x.trim())
     .filter(Boolean)
 }
-export function reportReply(text, language, selection) {
+export function reportReply(text, language, selection, recognized = false) {
   const hi = language === 'hi',
     lines = reportLines(text)
   const flagged = lines.filter((x) =>
@@ -39,7 +39,39 @@ export function reportReply(text, language, selection) {
   const results = Array.isArray(selection)
     ? [...new Set(selected)].slice(0, 6)
     : [...new Set([...flagged, ...lines.filter((x) => /\d/.test(x)), ...lines])].slice(0, 6)
-  const glossary = [
+  const glossary = labDefinitions(text, language)
+
+  if (
+    !selection &&
+    !recognized &&
+    !glossary.length &&
+    !flagged.length &&
+    !/\d\s*(?:mg|g\/|mmol|%|iu|mmhg)|findings|impression|conclusion|निष्कर्ष/i.test(text)
+  )
+    return hi
+      ? 'जाँच का नाम, नतीजा, इकाई और रिपोर्ट की संदर्भ सीमा डालें। स्कैन के लिए निष्कर्ष वाला भाग डालें।'
+      : 'I could not identify a result. Paste the test name, value, units and printed reference range, or the findings section of a scan.'
+  const header = hi ? 'रिपोर्ट से चुने गए नतीजे' : 'Selected report results'
+  const marked = results.filter((line) => flagged.includes(line)).length
+  const note = marked
+    ? hi
+      ? 'चिह्नित पंक्तियाँ • ' + marked + '। डॉक्टर से पूछें कि क्या इनकी दोबारा जाँच चाहिए।'
+      : 'Flagged lines shown • ' + marked + '. Ask your doctor whether these need follow-up.'
+    : hi
+      ? 'चिह्न न दिखने से नतीजे सामान्य होने की पुष्टि नहीं होती। डॉक्टर से इकाइयाँ और संदर्भ सीमा जाँचें।'
+      : 'No explicit flag found in these lines. Confirm units and reference ranges with a doctor before interpreting them.'
+  return [
+    header,
+    ...results.map((x) => (flagged.includes(x) ? '⚑ ' : '• ') + x),
+    '',
+    ...glossary,
+    '',
+    note,
+  ].join('\n')
+}
+export function labDefinitions(text, language) {
+  const hi = language === 'hi'
+  return [
     [
       /\b(?:hba1c|a1c)\b|ग्लाइकेटेड हीमोग्लोबिन/i,
       'HbA1c reflects average blood sugar over about three months.',
@@ -74,30 +106,4 @@ export function reportReply(text, language, selection) {
   ]
     .filter(([pattern]) => pattern.test(text))
     .map((entry) => entry[hi ? 2 : 1])
-  if (
-    !selection &&
-    !glossary.length &&
-    !flagged.length &&
-    !/\d\s*(?:mg|g\/|mmol|%|iu|mmhg)|findings|impression|conclusion|निष्कर्ष/i.test(text)
-  )
-    return hi
-      ? 'जाँच का नाम, नतीजा, इकाई और रिपोर्ट की संदर्भ सीमा डालें। स्कैन के लिए निष्कर्ष वाला भाग डालें।'
-      : 'I could not identify a result. Paste the test name, value, units and printed reference range, or the findings section of a scan.'
-  const header = hi ? 'रिपोर्ट से चुने गए नतीजे' : 'Selected report results'
-  const marked = results.filter((line) => flagged.includes(line)).length
-  const note = marked
-    ? hi
-      ? 'चिह्नित पंक्तियाँ • ' + marked + '। डॉक्टर से पूछें कि क्या इनकी दोबारा जाँच चाहिए।'
-      : 'Flagged lines shown • ' + marked + '. Ask your doctor whether these need follow-up.'
-    : hi
-      ? 'चिह्न न दिखने से नतीजे सामान्य होने की पुष्टि नहीं होती। डॉक्टर से इकाइयाँ और संदर्भ सीमा जाँचें।'
-      : 'No explicit flag found in these lines. Confirm units and reference ranges with a doctor before interpreting them.'
-  return [
-    header,
-    ...results.map((x) => (flagged.includes(x) ? '⚑ ' : '• ') + x),
-    '',
-    ...glossary,
-    '',
-    note,
-  ].join('\n')
 }

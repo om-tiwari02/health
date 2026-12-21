@@ -26,7 +26,7 @@ test('Hindi, Hinglish and English questions have distinct, actionable replies', 
   assert.ok(redFlag('अचानक सिर में दर्द'))
 })
 test('price comparisons keep the historical source and avoid strength or form mismatches', () => {
-  const quote = navigateConcern('price?', 'en', 'MEDICINE_PRICE', 'paracetamol 500 mg')
+  const quote = navigateConcern('price?', 'en', undefined, 'paracetamol 500 mg')
   assert.match(quote.reply, /Indicative estimate.*BPPI/)
   assert.match(quote.source, /janaushadhi.gov.in/)
   for (const text of [
@@ -37,7 +37,7 @@ test('price comparisons keep the historical source and avoid strength or form mi
   ])
     assert.doesNotMatch(navigateConcern(text, 'en').reply, /₹/)
 })
-test('Seva text and photo access are distinct and an explicit opt-out wins', () => {
+test('Automatic text assistance and photo access are distinct and an explicit opt-out wins', () => {
   const env = {
     NODE_ENV: 'production',
     VERCEL: '1',

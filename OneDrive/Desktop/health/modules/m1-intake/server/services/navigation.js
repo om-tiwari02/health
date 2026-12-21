@@ -1,6 +1,10 @@
 import { specialties } from '../../../../base/shared/guidance.js'
 import { specialtyFor } from '../../../../base/shared/safety.js'
 import { medicines } from './medicines.js'
+import { practicalQuestion, concerns, departments } from './questions.js'
+import { lookup } from './groq.js'
+import { commonExplanations, findTerms } from '../../terms.js'
+import { labDefinitions } from '../../../../base/shared/guidance.js'
 
 const sources = {
   headache: 'https://www.nhs.uk/symptoms/headaches/',
@@ -47,17 +51,54 @@ const prompts = {
   ],
 }
 
-// The provider can select a topic, never write a price, a clinical instruction or a link.
-export const topics = [
-  'HEADACHE',
-  'DIZZINESS',
-  'MEMORY',
-  'ROOT_CANAL',
-  'MEDICINE_PRICE',
-  'SCHEME',
-  'REPORT_HELP',
-  'TREATMENT_COST',
-]
+export async function answerQuestion(text, language, previous, send) {
+  const local = navigateConcern(text, language, undefined, previous)
+  if (scope.test(text)) return local
+  if (
+    local.action === 'medicine' ||
+    local.action === 'scheme' ||
+    (price.test(text) && !local.declined)
+  )
+    return local
+  const practical = practicalQuestion(text, language)
+  if (practical) return practical
+  const explanations = [...labDefinitions(text, language), ...commonExplanations(text, language)]
+  if (explanations.length)
+    return {
+      reply: explanations.join('\n'),
+      language,
+      action: 'report',
+      source: 'https://medlineplus.gov/lab-tests/',
+    }
+  if (!local.declined && local.source) return local
+  const [id] = findTerms(text)
+  if (id) {
+    const term = await lookup('term', id, language, send)
+    if (term)
+      return {
+        reply: term.name + '\n' + term.meaning,
+        action: 'report',
+        language,
+        source: term.source,
+        assisted: true,
+      }
+  }
+  const index = concerns.findIndex(([pattern]) => pattern.test(text))
+  if (index !== -1 && (local.declined || specialtyFor(text).en === 'General medicine')) {
+    const department = await lookup('department', index, language, send)
+    if (department)
+      return { ...navigateConcern(text, language, department, previous), assisted: true }
+    return {
+      reply:
+        language === 'hi'
+          ? 'विभाग की पुष्टि नहीं हो पाई। जनरल फ़िज़िशियन को बताएँ कि तकलीफ़ कब शुरू हुई और क्या बदल रहा है।'
+          : 'I could not confirm a specialty. Tell a general physician when this started and what has changed.',
+      language,
+      action: 'case',
+    }
+  }
+  return local
+}
 
 export function navigateConcern(text, language, selection, previous = '') {
   const hi = language === 'hi'
@@ -101,8 +142,7 @@ export function navigateConcern(text, language, selection, previous = '') {
       : context.toLowerCase().includes(m.generic.split(' ')[0].toLowerCase()) ||
         context.includes(m.keywords.split(' ')[0]),
   )
-  const medicinePrice =
-    selection === 'MEDICINE_PRICE' || (price.test(context) && (quoted || service.test(context)))
+  const medicinePrice = price.test(context) && (quoted || service.test(context))
   if (medicinePrice) {
     const strengths = [...context.matchAll(/(\d+(?:\.\d+)?)\s*(?:mg|एमजी|मिग्रा|\b)/gi)].map(
       (m) => m[1],
@@ -154,7 +194,7 @@ export function navigateConcern(text, language, selection, previous = '') {
       ),
       'medicine',
     )
-  if (canal.test(context) || selection === 'ROOT_CANAL')
+  if (canal.test(context))
     return answer(
       t(
         'RCT means root canal treatment. A dentist can examine the tooth and tell you whether it is needed. Ask for an itemised quote for the affected tooth, X-rays and any crown. Choose “Root canal” in the case form to compare estimates.',
@@ -163,9 +203,9 @@ export function navigateConcern(text, language, selection, previous = '') {
       'case',
       sources.dental,
     )
-  if (head.test(text) || dizzy.test(text) || ['HEADACHE', 'DIZZINESS'].includes(selection)) {
+  if (head.test(text) || dizzy.test(text)) {
     const both = head.test(text) && dizzy.test(text)
-    const spinning = dizzy.test(text) || selection === 'DIZZINESS'
+    const spinning = dizzy.test(text)
     const subject = both
       ? t('Headache and dizziness', 'सिरदर्द और चक्कर')
       : spinning
@@ -191,7 +231,7 @@ export function navigateConcern(text, language, selection, previous = '') {
       spinning ? sources.dizziness : sources.headache,
     )
   }
-  if (memory.test(text) || selection === 'MEMORY')
+  if (memory.test(text))
     return answer(
       t(
         'Has a doctor already diagnosed Alzheimer’s, or are you noticing memory changes? For an existing diagnosis, take the reports to your treating clinician. For new concerns, note examples and see a general physician for an assessment and possible neurology referral.',
@@ -200,7 +240,7 @@ export function navigateConcern(text, language, selection, previous = '') {
       'report',
       sources.memory,
     )
-  if (selection === 'SCHEME' || /ayushman|pm.?jay|scheme|yojana|योजना|आयुष्मान/i.test(text))
+  if (/ayushman|pm.?jay|scheme|yojana|योजना|आयुष्मान/i.test(text))
     return answer(
       t(
         'Check possible scheme matches using your state and documents. The hospital must confirm eligibility and coverage before admission.',
@@ -208,7 +248,7 @@ export function navigateConcern(text, language, selection, previous = '') {
       ),
       'scheme',
     )
-  if (selection === 'REPORT_HELP' || /report|रिपोर्ट/i.test(text))
+  if (/report|रिपोर्ट/i.test(text))
     return answer(
       t(
         'Open Report summary, remove identifying details and check the extracted text. Vaidya AI highlights flagged lines in your browser.',
@@ -217,9 +257,8 @@ export function navigateConcern(text, language, selection, previous = '') {
       'report',
     )
   if (
-    selection === 'TREATMENT_COST' ||
-    (price.test(text) &&
-      /treatment|surgery|hospital|mri|scan|operation|इलाज|अस्पताल|ऑपरेशन/i.test(text))
+    price.test(text) &&
+    /treatment|surgery|hospital|mri|scan|operation|इलाज|अस्पताल|ऑपरेशन/i.test(text)
   )
     return answer(
       t(
@@ -228,7 +267,10 @@ export function navigateConcern(text, language, selection, previous = '') {
       ),
       'case',
     )
-  const specialty = Object.hasOwn(specialties, selection) ? selection : specialtyFor(text).en
+  const specialty =
+    Object.hasOwn(specialties, selection) || Object.hasOwn(departments, selection)
+      ? selection
+      : specialtyFor(text).en
   if (
     !selection &&
     specialty === 'General medicine' &&
@@ -244,7 +286,7 @@ export function navigateConcern(text, language, selection, previous = '') {
   return answer(
     t(
       'Ask a doctor whether to start with ' + specialty + '. ',
-      'डॉक्टर से ' + specialties[specialty] + ' विभाग के बारे में पूछें। ',
+      'डॉक्टर से ' + (specialties[specialty] || departments[specialty]) + ' विभाग के बारे में पूछें। ',
     ) + question,
     'case',
   )

@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { useApp } from '@base/context'
 import { Card, Button, PageHeader, Input, DisclaimerBanner, useAction } from '@base/ui'
 import { useApi } from '../api'
-import ProviderTabs from '../components/ProviderTabs'
 import { Language } from '@base/Auth'
 import { Link } from 'react-router-dom'
 
@@ -16,25 +15,25 @@ const actions = {
 }
 export default function Chat() {
   const { t } = useApp()
-  const [provider, choose] = useState('sample')
-  const [threads, update] = useState({ sample: [], groq: [] })
   return (
     <>
       <PageHeader title={t('intakeChat')}>
         <Language />
       </PageHeader>
       <DisclaimerBanner />
-      <ProviderTabs value={provider} onChange={choose} />
-      <Conversation
-        key={provider}
-        provider={provider}
-        messages={threads[provider]}
-        set={(messages) => update((old) => ({ ...old, [provider]: messages }))}
-      />
+      <p className="font-bold">Arogya AI</p>
+      <p className="text-sm">
+        {t(
+          'Ask about symptoms, appointments, medicine prices or reports. For unfamiliar topics, the app can ask Groq a general question using standard medical terms only.',
+          'लक्षण, अपॉइंटमेंट, दवा के दाम या रिपोर्ट के बारे में पूछें। ज़रूरत पर ऐप केवल मानक मेडिकल शब्दों से Groq से सामान्य सवाल पूछ सकता है।',
+        )}
+      </p>
+      <Conversation />
     </>
   )
 }
-function Conversation({ provider, messages, set }) {
+function Conversation() {
+  const [messages, set] = useState([])
   const { t, lang } = useApp(),
     api = useApi(),
     { run, feedback, busy } = useAction()
@@ -76,15 +75,6 @@ function Conversation({ provider, messages, set }) {
           ))}
         </div>
         {feedback}
-        {provider === 'groq' && (
-          <label>
-            <input form="chat" type="checkbox" name="consent" required />{' '}
-            {t(
-              'I agree to share these messages with Groq for Seva AI.',
-              'मैं Seva AI के लिए संदेश Groq को भेजने की सहमति देता हूँ।',
-            )}
-          </label>
-        )}
         <VoiceInput {...voice} disabled={busy} />
         <form
           id="chat"
@@ -92,16 +82,14 @@ function Conversation({ provider, messages, set }) {
           onSubmit={(e) => {
             e.preventDefault()
             if (screen(text) || busy || listening || !text.trim()) return
-            const consent = new FormData(e.currentTarget).has('consent')
             const history = messages
               .filter((m) => !m.answer.declined)
-              .slice(provider === 'groq' ? -3 : -1)
+              .slice(-1)
               .map((m) => ({
                 text: m.text,
-                reply: provider === 'groq' ? m.answer.reply.slice(0, 2000) : '',
               }))
             run(
-              () => api.chat({ text, language: lang, provider, history, consent }),
+              () => api.chat({ text, language: lang, history }),
               (answer) => {
                 if (answer.urgency === 'emergency') return screen.redirect()
                 set([...messages, { text, answer }])
