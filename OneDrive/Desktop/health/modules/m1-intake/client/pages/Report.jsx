@@ -1,4 +1,5 @@
 import { useSafety } from '../components/useSafety'
+import { injuryRisk } from '../../../../base/shared/injury'
 import { reportReply, labDefinitions } from '../../../../base/shared/guidance'
 import { useState } from 'react'
 import { useApp } from '@base/context'
@@ -23,6 +24,7 @@ export default function Report() {
             e.preventDefault()
             const { text, question } = formData(e)
             if (busy || screen(text, question)) return
+            if (injuryRisk(text) || injuryRisk(question)) return screen.redirect()
             edit(false)
             run(async () => {
               const focus = question?.trim() || ''

@@ -3,6 +3,8 @@ import { specialties } from '../../../../base/shared/guidance.js'
 import { publicTests, sourceFor } from '../../terms.js'
 import { departments, concerns } from './questions.js'
 import { providerStatus } from './providers.js'
+import topics from './healthTopics.json' with { type: 'json' }
+import { genericQuestion, prompts } from './topicIndex.js'
 
 const choices = { ...specialties, ...departments }
 const cache = new Map()
@@ -11,24 +13,33 @@ const cache = new Map()
 export async function lookup(kind, id, language, send = fetch) {
   if (!providerStatus().groq || !['hi', 'en'].includes(language)) return null
   const report = kind === 'term'
+  const clarify = kind === 'clarify'
   const name =
     report && typeof id === 'string' && Object.hasOwn(publicTests, id)
       ? publicTests[id]
-      : kind === 'department' && Number.isInteger(id)
-        ? concerns[id]?.[1]
-        : null
+      : kind === 'topic' && typeof id === 'string' && Object.hasOwn(topics, id)
+        ? topics[id][0]
+        : clarify
+          ? genericQuestion(id)
+          : kind === 'department' && Number.isInteger(id)
+            ? concerns[id]?.[1]
+            : null
   if (!name) return null
   const key = kind + '|' + name + '|' + (report ? language : 'all')
   const saved = cache.get(key)
   if (saved && saved.until > Date.now()) return saved.value
   const system = [
     'Healthcare navigation only. Never diagnose, recommend treatment or medicines, give doses, prices, personal advice or ask for personal details. If uncertain return UNKNOWN.',
-    report
-      ? 'Explain the listed medical test or report term in one short factual sentence in ' +
-        (language === 'hi' ? 'Hindi (Devanagari)' : 'English') +
-        '. Explain only what it measures or what the term means. No individual interpretation, causes, risks, diseases it might indicate, instructions, measurements, numbers, normal ranges or links. Plain text only.'
-      : 'Which medical department could be consulted for the general topic? Reply with just one exact English name from this list: ' +
-        Object.keys(choices).join(', '),
+    clarify
+      ? 'These are general medical descriptors. If enough is known to suggest a starting department, return one exact name from: ' +
+        Object.keys(choices).join(', ') +
+        '. If incomplete, choose a clarifying question code: injury, procedure, medicine, symptom, unclear. Never infer a disease. No prose.'
+      : report
+        ? 'Explain the listed medical test or report term in one short factual sentence in ' +
+          (language === 'hi' ? 'Hindi (Devanagari)' : 'English') +
+          '. Explain only what it measures or what the term means. No individual interpretation, causes, risks, diseases it might indicate, instructions, measurements, numbers, normal ranges or links. Plain text only.'
+        : 'Which medical department could be consulted for the general topic? Reply with just one exact English name from this list: ' +
+          Object.keys(choices).join(', '),
   ].join(' ')
   const messages = [
     { role: 'system', content: system },
@@ -36,7 +47,11 @@ export async function lookup(kind, id, language, send = fetch) {
   ]
   const value = request(messages, send)
     .then((output) => {
-      if (!report) return Object.hasOwn(choices, output) ? output : null
+      if (!report) {
+        const normalized = output.toLowerCase().replace(/[.]+$/, '')
+        if (clarify && Object.hasOwn(prompts, normalized)) return normalized
+        return Object.keys(choices).find((choice) => choice.toLowerCase() === normalized) || null
+      }
       if (
         output.length < 12 ||
         output.length > 360 ||
@@ -49,6 +64,7 @@ export async function lookup(kind, id, language, send = fetch) {
       return { id, name, meaning: output, source: sourceFor(id) }
     })
     .catch(() => null)
+  if (cache.size >= 512) cache.delete(cache.keys().next().value)
   cache.set(key, { value, until: Date.now() + 3600000 })
   if (!(await value)) cache.delete(key)
   return value

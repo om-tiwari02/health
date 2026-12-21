@@ -1,7 +1,9 @@
 import { specialties } from '../../../../base/shared/guidance.js'
-import { specialtyFor } from '../../../../base/shared/safety.js'
+import { specialtyFor, redFlag, emergencyText } from '../../../../base/shared/safety.js'
 import { medicines } from './medicines.js'
+import { injuryRisk, injuryText, boneConcern } from '../../../../base/shared/injury.js'
 import { practicalQuestion, concerns, departments } from './questions.js'
+import { matchTopic, questionType, clarificationId } from './topicIndex.js'
 import { lookup } from './groq.js'
 import { commonExplanations, findTerms } from '../../terms.js'
 import { labDefinitions } from '../../../../base/shared/guidance.js'
@@ -52,6 +54,19 @@ const prompts = {
 }
 
 export async function answerQuestion(text, language, previous, send) {
+  if (redFlag(text, previous))
+    return { urgency: 'emergency', reply: emergencyText[language], language }
+  if (injuryRisk(text) === 'urgent')
+    return { urgency: 'urgent', reply: injuryText[language], language }
+  if (boneConcern(text))
+    return {
+      reply:
+        language === 'hi'
+          ? 'हड्डी या जोड़ की चोट के लिए ऑर्थोपेडिक डॉक्टर से मिलें। अगर अभी चोट लगी है और हड्डी टूटने का शक है तो तुरंत अस्पताल जाएँ। क्या चोट नई है या आप पुरानी चोट के फ़ॉलो-अप की बात कर रहे हैं?'
+          : 'An orthopaedic clinician can assess a bone or joint injury. If you suspect a new break, seek urgent care now. Is this a new injury or a follow-up for an old one?',
+      language,
+      source: 'https://medlineplus.gov/fractures.html',
+    }
   const local = navigateConcern(text, language, undefined, previous)
   if (scope.test(text)) return local
   if (
@@ -84,20 +99,94 @@ export async function answerQuestion(text, language, previous, send) {
       }
   }
   const index = concerns.findIndex(([pattern]) => pattern.test(text))
-  if (index !== -1 && (local.declined || specialtyFor(text).en === 'General medicine')) {
-    const department = await lookup('department', index, language, send)
-    if (department)
-      return { ...navigateConcern(text, language, department, previous), assisted: true }
+  const hi = language === 'hi'
+  const intent = questionType(text)
+  const topic = matchTopic(text)
+  if (topic?.suggested && index === -1 && local.declined) {
+    return {
+      reply: hi
+        ? 'क्या आपका मतलब “' + topic.name + '” है? अगर हाँ तो यही नाम लिखें, या बताएं कि क्या तकलीफ़ है।'
+        : 'Did you mean “' + topic.name + '”? Type that name to confirm or describe the concern.',
+      language,
+      declined: true,
+    }
+  }
+  const known = topic && !topic.suggested
+  if (
+    (index !== -1 || known) &&
+    (local.declined || specialtyFor(text).en === 'General medicine' || intent === 'procedure')
+  ) {
+    const department =
+      index !== -1
+        ? await lookup('department', index, language, send)
+        : await lookup('topic', topic.id, language, send)
+    const source = known ? 'https://medlineplus.gov/' + topic.id + '.html' : undefined
+    if (department === 'Emergency medicine')
+      return { urgency: 'emergency', reply: emergencyText[language], language }
+    if (department) {
+      const label = hi ? specialties[department] || departments[department] : department
+      const title = known ? topic.name + '\n' : ''
+      const routing = hi
+        ? 'शुरुआत के लिए ' + label + ' विभाग के बारे में डॉक्टर से पूछें। '
+        : 'Ask a doctor about starting with ' + label + '. '
+      const next =
+        intent === 'procedure'
+          ? hi
+            ? 'डॉक्टर से पूछें कि कौन से विकल्प हैं, हर विकल्प के फायदे और जोखिम क्या हैं और पैकेज में क्या शामिल है। क्या कोई प्रक्रिया पहले से सुझाई गई है?'
+            : 'Ask about the options, benefits, risks and what each package includes. Has a procedure already been suggested?'
+          : hi
+            ? 'क्या इस समस्या की डॉक्टर ने पुष्टि की है या आप लक्षणों के बारे में पूछ रहे हैं? बताएं कि परेशानी कब से है और क्या बदल रहा है।'
+            : 'Has a clinician confirmed the condition, or are you asking about symptoms? Describe when the problem began and what has changed.'
+      return { reply: title + routing + next, source, language, action: 'case', assisted: true }
+    }
     return {
       reply:
         language === 'hi'
           ? 'विभाग की पुष्टि नहीं हो पाई। जनरल फ़िज़िशियन को बताएँ कि तकलीफ़ कब शुरू हुई और क्या बदल रहा है।'
           : 'I could not confirm a specialty. Tell a general physician when this started and what has changed.',
       language,
+      source,
       action: 'case',
     }
   }
-  return local
+  if (!local.declined && specialtyFor(text).en !== 'General medicine') return local
+  const signal = clarificationId(text)
+  const selected = await lookup('clarify', signal, language, send)
+  if (selected === 'Emergency medicine')
+    return { urgency: 'emergency', reply: emergencyText[language], language }
+  if (selected && (Object.hasOwn(specialties, selected) || Object.hasOwn(departments, selected))) {
+    if (signal.includes(':'))
+      return { ...navigateConcern(text, language, selected, previous), assisted: true }
+    return local
+  }
+  const prompts = {
+    injury: [
+      'Which body part was injured, how did it happen and when? If you suspect a fracture, seek urgent medical help now.',
+      'किस हिस्से में, कैसे और कब चोट लगी? हड्डी टूटने का शक है तो अभी अस्पताल में जाँच कराएँ।',
+    ],
+    procedure: [
+      'What is the name of the condition or procedure? Do you need a department, a price estimate or help comparing options?',
+      'बीमारी या प्रक्रिया का नाम क्या है? आपको विभाग, खर्च का अनुमान या विकल्पों की तुलना चाहिए?',
+    ],
+    medicine: [
+      'Which medicine or active ingredient do you mean? For a price comparison, include the strength and pack size.',
+      'कौन सी दवा या घटक है? कीमत की तुलना के लिए उसकी ताकत और पैक का आकार लिखें।',
+    ],
+    symptom: [
+      'Which part of the body is affected? When did it start, and is it getting worse?',
+      'शरीर के किस हिस्से में परेशानी है? कब शुरू हुई और क्या बढ़ रही है?',
+    ],
+    unclear: [
+      'I could not identify the health concern. Could you write the symptom and body part, or the exact name from a report?',
+      'समस्या साफ़ नहीं समझ आई। लक्षण और शरीर का हिस्सा या रिपोर्ट में लिखा जाँच का नाम बताएं।',
+    ],
+  }
+  return {
+    reply: prompts[selected || intent][hi ? 1 : 0],
+    language,
+    declined: true,
+    assisted: Boolean(selected),
+  }
 }
 
 export function navigateConcern(text, language, selection, previous = '') {

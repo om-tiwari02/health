@@ -20,6 +20,7 @@ import { seal, unseal } from '../../../../base/server/vault.js'
 import { answers, screen } from '../../schemes.js'
 import { internalFetch, internalOnly, isInternal } from '../../../../base/server/internalFetch.js'
 import { redFlag, emergencyText } from '../../../../base/shared/safety.js'
+import { injuryRisk } from '../../../../base/shared/injury.js'
 import { reportReply } from '../../../../base/shared/guidance.js'
 import { answerQuestion } from '../services/navigation.js'
 import { providerStatus } from '../services/providers.js'
@@ -35,7 +36,12 @@ function decode(row, includeAnswers = false, includePhoto = false) {
   const { sealedText, ...data } = row
   delete data.consentAt
   const privateText = unseal(sealedText, data.userId + ':' + data.caseId)
-  if (redFlag(privateText.problemText, privateText.reportSummary)) data.urgency = 'emergency'
+  if (
+    redFlag(privateText.problemText, privateText.reportSummary) ||
+    injuryRisk(privateText.problemText) ||
+    injuryRisk(privateText.reportSummary)
+  )
+    data.urgency = 'emergency'
   const { screening, photo, ...texts } = privateText
   if (screening)
     data.eligibleSchemes = screen(
@@ -62,7 +68,7 @@ router.post(
     },
   }),
   route(async (req, b) => {
-    if (redFlag(b.text)) throw fail(409, 'EMERGENCY', emergencyText.en)
+    if (redFlag(b.text) || injuryRisk(b.text)) throw fail(409, 'EMERGENCY', emergencyText.en)
     return inspectPhoto(b)
   }),
 )
@@ -89,7 +95,7 @@ for (const task of ['chat', 'report'])
         language === 'hi'
           ? 'यह निदान नहीं है। डॉक्टर से पुष्टि करें।'
           : 'Guidance only. Confirm with a doctor.'
-      if (redFlag(b.text, ...history))
+      if (redFlag(b.text, ...history) || (task === 'report' && injuryRisk(b.text)))
         return { urgency: 'emergency', reply: emergencyText[language], language, disclaimer }
       if (task === 'chat')
         return {
@@ -139,7 +145,12 @@ router.get(
 router.post(
   '/cases',
   route(async (req, b) => {
-    if (redFlag(b.problemText, b.reportSummary) || b.urgency === 'emergency')
+    if (
+      redFlag(b.problemText, b.reportSummary) ||
+      injuryRisk(b.problemText) ||
+      injuryRisk(b.reportSummary) ||
+      b.urgency === 'emergency'
+    )
       return { urgency: 'emergency', message: emergencyText[b.language] || emergencyText.en }
     check(b.consent === true || b.consent === 'yes', 'Consent is required to save a case')
     const problemText = string(b.problemText, 3000),

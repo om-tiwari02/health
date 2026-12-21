@@ -42,6 +42,10 @@ export const departments = {
   Psychiatry: 'मानसिक स्वास्थ्य',
   Rheumatology: 'गठिया रोग',
   Oncology: 'कैंसर देखभाल',
+  'Infectious diseases': 'संक्रामक रोग',
+  Haematology: 'रक्त रोग',
+  'Sports medicine': 'खेल चिकित्सा',
+  'Emergency medicine': 'आपातकालीन चिकित्सा',
   'General surgery': 'सामान्य सर्जरी',
 }
 

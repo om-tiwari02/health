@@ -1,3 +1,4 @@
+import { injuryRisk, boneConcern } from './injury.js'
 // Conservative navigation screen. Never use the absence of a match as medical clearance.
 const emergencyPatterns = [
   /(?:sudden|worst ever|thunderclap).{0,18}(?:headache|head pain)|headache.{0,24}(?:sudden|cannot walk|cant walk|loss of vision)|(?:achanak|achaanak).{0,20}(?:sar|sir).{0,15}dard|अचानक.{0,18}सिर.{0,12}दर्द|sudden(?:ly)?.{0,12}confus|अचानक.{0,10}भ्रम|bol nahi pa|chal nahi pa|बोल नहीं पा|चल नहीं पा/u,
@@ -14,7 +15,10 @@ export function redFlag(...values) {
     .toLowerCase()
     .replace(/['’]/gu, '')
     .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
-  return emergencyPatterns.some((pattern) => pattern.test(text))
+  return (
+    emergencyPatterns.some((pattern) => pattern.test(text)) ||
+    values.some((v) => injuryRisk(v) === 'emergency')
+  )
 }
 export const emergencyText = {
   en: 'Go to emergency care now. Call 112 in India. Do not wait for a quote or a chat reply.',
@@ -25,10 +29,13 @@ export function canDiscussTiming(c) {
   return (
     c?.urgency === 'planned' &&
     electiveProcedures.includes(c.procedureId) &&
+    !injuryRisk(c.problemText) &&
+    !injuryRisk(c.reportSummary) &&
     !redFlag(c.problemText, c.reportSummary)
   )
 }
 export function specialtyFor(text) {
+  if (boneConcern(text)) return { en: 'Orthopaedics', hi: 'हड्डी और जोड़' }
   const matches = [
     [/eye|vision|cataract|आँख|आंख|मोतिया|aankh/i, 'Ophthalmology', 'नेत्र रोग'],
     [

@@ -4,6 +4,8 @@ Updated 21 Dec 2026. Tick marks record the last successful check in the specifie
 
 ## Verified locally
 
+- [x] Hindi mobile chat gave urgent local guidance for a suspected broken arm, including a 112 link without an API request. Numbness routed to emergency care. Added regression coverage for Hindi, Hinglish and English injuries, historical injuries, health-topic aliases, spelling suggestions and the privacy boundary for unmatched questions.
+
 - [x] Arogya AI and Vaidya AI now use automatic fallback for recognized medical terms. Seven service checks passed. A mobile Chrome check verified that a fictional report sent only a test ID and language to the app server, with no original text or results. Groq returned definitions in Hindi and English.
 
 - [x] The Vercel Node startup tests confirmed static pages and icons survive missing API settings. Missing secrets return API 503. Valid settings with a temporary replica set returned readiness 200.

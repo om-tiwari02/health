@@ -6,6 +6,7 @@ import { Card, Button, PageHeader, Input, DisclaimerBanner, useAction } from '@b
 import { useApi } from '../api'
 import { Language } from '@base/Auth'
 import { Link } from 'react-router-dom'
+import { injuryRisk, injuryText } from '../../../../base/shared/injury'
 
 const actions = {
   case: ['/intake/form', 'Start a case', 'केस बनाएँ'],
@@ -38,6 +39,7 @@ function Conversation() {
     api = useApi(),
     { run, feedback, busy } = useAction()
   const { screen, text, change, listening, voice } = useConcern(1000)
+  const urgent = injuryRisk(text) === 'urgent'
   return (
     <>
       <Card className="stack">
@@ -50,8 +52,14 @@ function Conversation() {
               <div className="bg-brand rounded-2xl p-4 self-end text-white max-w-[90%] break-words">
                 {m.text}
               </div>
-              <div className="rounded-2xl bg-teal-50 self-start p-4 break-words max-w-full whitespace-pre-wrap">
+              <div
+                className={
+                  'rounded-2xl self-start p-4 break-words max-w-full whitespace-pre-wrap ' +
+                  (m.answer.urgency === 'urgent' ? 'bg-red-50 text-red-950' : 'bg-teal-50')
+                }
+              >
                 <p>{m.answer.reply ?? m.answer[lang]}</p>
+                {m.answer.urgency === 'urgent' && <UrgentLinks />}
                 <div className="flex flex-wrap gap-4 text-sm mt-2">
                   {actions[m.answer.action] && (
                     <Link className="font-semibold underline" to={actions[m.answer.action][0]}>
@@ -75,6 +83,15 @@ function Conversation() {
           ))}
         </div>
         {feedback}
+        {urgent && (
+          <section
+            role="alert"
+            className="rounded-xl bg-red-50 text-red-950 p-4 whitespace-pre-line"
+          >
+            {injuryText[lang]}
+            <UrgentLinks />
+          </section>
+        )}
         <VoiceInput {...voice} disabled={busy} />
         <form
           id="chat"
@@ -82,6 +99,11 @@ function Conversation() {
           onSubmit={(e) => {
             e.preventDefault()
             if (screen(text) || busy || listening || !text.trim()) return
+            if (urgent) {
+              set([...messages, { text, answer: { urgency: 'urgent', reply: injuryText[lang] } }])
+              change('')
+              return
+            }
             const history = messages
               .filter((m) => !m.answer.declined)
               .slice(-1)
@@ -122,5 +144,19 @@ function Conversation() {
         </Button>
       </div>
     </>
+  )
+}
+
+function UrgentLinks() {
+  const { t } = useApp()
+  return (
+    <div className="row mt-3">
+      <a className="rounded-xl bg-red-800 text-white font-bold px-4 py-3" href="tel:112">
+        {t('Call 112', '112 पर कॉल करें')}
+      </a>
+      <Link className="underline font-semibold" to="/intake/emergency">
+        {t('Emergency care nearby', 'नज़दीकी इमरजेंसी सेवा')}
+      </Link>
+    </div>
   )
 }

@@ -1,5 +1,9 @@
 # Patient Intake & Guidance
 
+Arogya uses a medical term index and built-in navigation rules. The directory contains names and aliases from [MedlinePlus Health Topics](https://medlineplus.gov/all_healthtopics.html), with additional Hindi and Hinglish aliases. Spelling suggestions require confirmation. Unknown health questions use a Groq lookup with public terms or a small set of predefined descriptors. Only approved departments and clarification codes are accepted for this lookup. An identical lookup may reuse the cached answer for up to an hour. This is a routing aid, with no claim of complete disease coverage.
+
+Suspected acute limb fractures trigger immediate local guidance. Severe warning signs route to emergency care. The clinical references are [NHS arm and wrist injuries](https://www.nhs.uk/conditions/broken-arm-or-wrist/) and [NHS leg injuries](https://www.nhs.uk/conditions/broken-leg/). The app uses [India’s 112 service](https://112.gov.in/).
+
 Teammate 1 owns this module. Describe your concern, check schemes and compare medicine prices.
 
 Reads no external contracts. Publishes PatientCase. See the frozen contracts in ../../base/shared.
