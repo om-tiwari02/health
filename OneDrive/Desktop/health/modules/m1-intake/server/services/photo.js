@@ -1,4 +1,5 @@
 import { fail } from '../../../../base/server/http.js'
+import { providerStatus } from './providers.js'
 export function photoData(value) {
   if (!value) return ''
   if (
@@ -22,11 +23,7 @@ export function photoData(value) {
 export async function inspectPhoto(input, send = fetch) {
   const photo = photoData(input.photo)
   if (!photo || input.consent !== true) throw fail(400, 'CONSENT', 'Photo consent is required')
-  if (
-    !process.env.GROQ_API_KEY ||
-    (process.env.NODE_ENV === 'production' && process.env.ALLOW_EXTERNAL_AI !== 'true')
-  )
-    throw fail(409, 'AI_SETUP', 'Photo review is unavailable')
+  if (!providerStatus().photo) throw fail(409, 'AI_SETUP', 'Photo review is unavailable')
   let r
   try {
     r = await send('https://api.groq.com/openai/v1/chat/completions', {

@@ -1,5 +1,6 @@
 // Conservative navigation screen. Never use the absence of a match as medical clearance.
 const emergencyPatterns = [
+  /(?:sudden|worst ever|thunderclap).{0,18}(?:headache|head pain)|headache.{0,24}(?:sudden|cannot walk|cant walk|loss of vision)|(?:achanak|achaanak).{0,20}(?:sar|sir).{0,15}dard|अचानक.{0,18}सिर.{0,12}दर्द|sudden(?:ly)?.{0,12}confus|अचानक.{0,10}भ्रम|bol nahi pa|chal nahi pa|बोल नहीं पा|चल नहीं पा/u,
   /severe chest discomfort|chest (pain|pressure|tight|hurt|heav)|pain (in |across )?(my |the )?chest|heart attack|सीने? (में )?(तेज |तेज़ |बहुत )?(दर्द|जकड़न|दबाव)|छाती.{0,18}(दर्द|दबाव)|s[ei]+n[ae].{0,18}dard|chh?ati.{0,18}dard/u,
   /short(ness)? of breath|breathless|can ?(?:not|t) breathe|struggl.{0,12}breath|difficulty.{0,12}breath|trouble breathing|breathing (problem|difficulty)|choking|blue lips|सां?स.{0,22}(दिक्कत|नहीं|मुश्किल|तकलीफ|फूल|रुक)|साँस.{0,22}(दिक्कत|नहीं|मुश्किल|तकलीफ|फूल|रुक)|sa+a?ns.{0,24}(nahi|nhi|dikkat|taklif|phool|problem)/u,
   /bleeding|vomit.{0,12}blood|cough.{0,12}blood|blood loss|खून.{0,18}(बह|निकल|उल्टी|रुक)|रक्तस्राव|khoon.{0,15}(beh|bah|nikal)|severe burn|major accident|poisoning|overdose/u,
@@ -30,7 +31,12 @@ export function canDiscussTiming(c) {
 export function specialtyFor(text) {
   const matches = [
     [/eye|vision|cataract|आँख|आंख|मोतिया|aankh/i, 'Ophthalmology', 'नेत्र रोग'],
-    [/tooth|teeth|gum pain|dental|दाँत|दांत|daant/i, 'Dentistry', 'दंत चिकित्सा'],
+    [
+      /tooth|teeth|gum pain|dental|दाँत|दांत|दाढ|daant|\bdant\b|\brct\b|root[ -]?canal|रूट कैनाल|आरसीटी/i,
+      'Dentistry',
+      'दंत चिकित्सा',
+    ],
+    [/alz[h]?(?:ei|ai|i|e)mer|dementia|memory loss|अल्ज|डिमेंशिया/i, 'Neurology', 'तंत्रिका रोग'],
     [/knee|fracture|joint|bone pain|घुटन|हड्डी|जोड़/i, 'Orthopaedics', 'हड्डी और जोड़'],
     [/pregnan|प्रसव|गर्भ|delivery/i, 'Obstetrics', 'प्रसूति'],
     [/rash|skin|त्वचा|खुजली/i, 'Dermatology', 'त्वचा रोग'],

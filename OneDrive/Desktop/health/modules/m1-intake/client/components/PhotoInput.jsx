@@ -28,7 +28,7 @@ export default function PhotoInput({ photo, onChange, onBusy, screen, problem, d
     http
       .get('/intake/capabilities')
       .then((info) => {
-        if (!cancelled) setAvailable(info.groq === true)
+        if (!cancelled) setAvailable(info.photo === true)
       })
       .catch(() => {
         if (!cancelled) setAvailable(false)

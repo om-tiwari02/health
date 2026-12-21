@@ -27,7 +27,9 @@ export function reportLines(text) {
 export function reportReply(text, language, selection) {
   const hi = language === 'hi',
     lines = reportLines(text)
-  const flagged = lines.filter((x) => /\b(high|low|abnormal|flagged)\b|↑|↓/i.test(x))
+  const flagged = lines.filter((x) =>
+    /\b(high|low|abnormal|flagged)\b|↑|↓|अधिक|असामान्य|कम है/i.test(x),
+  )
   const selected = Array.isArray(selection)
     ? selection
         .filter(Number.isInteger)
@@ -38,6 +40,21 @@ export function reportReply(text, language, selection) {
     ? [...new Set(selected)].slice(0, 6)
     : [...new Set([...flagged, ...lines.filter((x) => /\d/.test(x)), ...lines])].slice(0, 6)
   const glossary = [
+    [
+      /\b(?:hba1c|a1c)\b|ग्लाइकेटेड हीमोग्लोबिन/i,
+      'HbA1c reflects average blood sugar over about three months.',
+      'HbA1c करीब तीन महीनों की औसत ब्लड शुगर दर्शाता है।',
+    ],
+    [
+      /glucose|blood sugar|ग्लूकोज़?|ब्लड शुगर/i,
+      'A glucose result measures blood sugar. Check whether the sample was taken fasting.',
+      'ग्लूकोज़ जाँच खून में शुगर मापती है। देखें कि नमूना खाली पेट लिया गया था या नहीं।',
+    ],
+    [
+      /\btsh\b|टीएसएच/i,
+      'TSH is a hormone that signals the thyroid to make thyroid hormones.',
+      'TSH थायरॉइड ग्रंथि को हार्मोन बनाने का संकेत देता है।',
+    ],
     [
       /ha?emoglobin|\bhgb?\b|\bhb\b|हीमोग्लोबिन/i,
       'Hemoglobin is the protein that carries oxygen in red blood cells.',
@@ -57,9 +74,30 @@ export function reportReply(text, language, selection) {
   ]
     .filter(([pattern]) => pattern.test(text))
     .map((entry) => entry[hi ? 2 : 1])
-  const header = hi ? 'रिपोर्ट से चुनी गई पंक्तियाँ' : 'Selected lines from your report'
-  const note = hi
-    ? 'High और Low का अर्थ रिपोर्ट की सीमा से ऊपर या नीचे है। इकाइयाँ और सीमा डॉक्टर से जाँचें।'
-    : 'High and low refer to the range printed by the lab. Check the units and range with a doctor. Other lines may also matter.'
-  return [header, ...results.map((x) => '• ' + x), ...glossary, note].join('\n')
+  if (
+    !selection &&
+    !glossary.length &&
+    !flagged.length &&
+    !/\d\s*(?:mg|g\/|mmol|%|iu|mmhg)|findings|impression|conclusion|निष्कर्ष/i.test(text)
+  )
+    return hi
+      ? 'जाँच का नाम, नतीजा, इकाई और रिपोर्ट की संदर्भ सीमा डालें। स्कैन के लिए निष्कर्ष वाला भाग डालें।'
+      : 'I could not identify a result. Paste the test name, value, units and printed reference range, or the findings section of a scan.'
+  const header = hi ? 'रिपोर्ट से चुने गए नतीजे' : 'Selected report results'
+  const marked = results.filter((line) => flagged.includes(line)).length
+  const note = marked
+    ? hi
+      ? 'चिह्नित पंक्तियाँ • ' + marked + '। डॉक्टर से पूछें कि क्या इनकी दोबारा जाँच चाहिए।'
+      : 'Flagged lines shown • ' + marked + '. Ask your doctor whether these need follow-up.'
+    : hi
+      ? 'चिह्न न दिखने से नतीजे सामान्य होने की पुष्टि नहीं होती। डॉक्टर से इकाइयाँ और संदर्भ सीमा जाँचें।'
+      : 'No explicit flag found in these lines. Confirm units and reference ranges with a doctor before interpreting them.'
+  return [
+    header,
+    ...results.map((x) => (flagged.includes(x) ? '⚑ ' : '• ') + x),
+    '',
+    ...glossary,
+    '',
+    note,
+  ].join('\n')
 }

@@ -47,7 +47,7 @@ Use a fresh deployment database. Rotate exposed login secrets, provider keys and
 | TRUSTED_PROXY | Only the actual proxy IP or trusted subnet. Configure the proxy to replace inbound forwarding headers. |
 | GROQ_VISION_MODEL | Optional photo-description model. Defaults to qwen/qwen3.8-27b. Separate photo consent is required. |
 | OSRM_ORIGIN | Optional approved HTTPS routing server. Without it only the external map links are offered in production. |
-| ALLOW_EXTERNAL_AI, GROQ_API_KEY, GROQ_MODEL | External processing stays disabled unless explicitly enabled with a key. Review data handling first. Keep identifying information out of prompts. |
+| ALLOW_EXTERNAL_AI, GROQ_API_KEY, GROQ_MODEL | In Vercel Production a configured server key makes Seva AI available for opt-in chat and report text when the flag is unset. Set ALLOW_EXTERNAL_AI=false to disable external AI. Photo review and other production environments require ALLOW_EXTERNAL_AI=true and a server key. Every external request requires explicit patient consent. Review data handling first and keep personal identifiers out of prompts. |
 
 Deploy behind one HTTPS origin. Forward the original Origin and cookies, block access to the backend port and avoid logging request bodies, query strings, authorization or cookies. The current login throttle is per process. Use an upstream shared limit before scaling horizontally. Production sign-out invalidates all sessions for the account.
 

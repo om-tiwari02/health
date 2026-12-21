@@ -4,6 +4,8 @@ Updated 21 Dec 2026. Tick marks record the last successful check in the specifie
 
 ## Verified locally
 
+- [x] Targeted intake tests passed for distinct Hindi and Hinglish replies, historical medicine pack prices, unmatched strengths, report terms and emergency rules. A mobile-width browser checked both Seva AI tabs, opt-in, separate chat histories and the missing-key state. Live Groq checks used fictional questions only.
+
 - [x] The Vercel Node startup tests confirmed static pages and icons survive missing API settings. Missing secrets return API 503. Valid settings with a temporary replica set returned readiness 200.
 
 - [x] Seva AI in chat and report summary. Targeted lint and four service tests passed. Live fictional examples covered a Hinglish department suggestion, unrelated coding refusal, sample CBC result selection and an unrelated sports request. Chrome verified the tabs, consent and report refusal with a temporary database.
@@ -27,7 +29,7 @@ Updated 21 Dec 2026. Tick marks record the last successful check in the specifie
 
 ## Before public deployment
 
-- [ ] Vercel Node deployment served the homepage and app icon. The readiness check logged missing production REPORT_KEY and SMTP_PASS. Set them in the project, redeploy the latest main commit and verify /livez and /readyz. Redeploying an older commit restores its older startup code.
+- [x] Vercel production revision `e605fac` on 21 Dec 2026 at 16:36 IST returned HTTP 200 for the homepage, /livez and /readyz. API startup and the MongoDB ping succeeded. The earlier startup errors ended at 16:25 in the supplied log view. Live email delivery was not tested in this check.
 
 - [ ] Owner plans to rotate exposed credentials at deployment. Configure the production HTTPS origin, isolated MongoDB replica set, JWT secret, report encryption key and SMTP secrets using [the deployment guide](DEPLOYMENT.md). Disable development accounts, previews and mocks.
 - [ ] Check secure sessions, sign-out, database connectivity and restore of encrypted records on the deployed host.

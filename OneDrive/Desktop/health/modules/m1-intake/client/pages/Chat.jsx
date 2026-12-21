@@ -6,9 +6,18 @@ import { Card, Button, PageHeader, Input, DisclaimerBanner, useAction } from '@b
 import { useApi } from '../api'
 import ProviderTabs from '../components/ProviderTabs'
 import { Language } from '@base/Auth'
+import { Link } from 'react-router-dom'
+
+const actions = {
+  case: ['/intake/form', 'Start a case', 'केस बनाएँ'],
+  medicine: ['/intake/generic', 'Compare medicine prices', 'दवा के दाम देखें'],
+  scheme: ['/intake/eligibility', 'Check schemes', 'योजनाएँ देखें'],
+  report: ['/intake/report', 'Review a report', 'रिपोर्ट समझें'],
+}
 export default function Chat() {
   const { t } = useApp()
   const [provider, choose] = useState('sample')
+  const [threads, update] = useState({ sample: [], groq: [] })
   return (
     <>
       <PageHeader title={t('intakeChat')}>
@@ -16,16 +25,20 @@ export default function Chat() {
       </PageHeader>
       <DisclaimerBanner />
       <ProviderTabs value={provider} onChange={choose} />
-      <Conversation key={provider} provider={provider} />
+      <Conversation
+        key={provider}
+        provider={provider}
+        messages={threads[provider]}
+        set={(messages) => update((old) => ({ ...old, [provider]: messages }))}
+      />
     </>
   )
 }
-function Conversation({ provider }) {
+function Conversation({ provider, messages, set }) {
   const { t, lang } = useApp(),
     api = useApi(),
     { run, feedback, busy } = useAction()
   const { screen, text, change, listening, voice } = useConcern(1000)
-  const [messages, set] = useState([])
   return (
     <>
       <Card className="stack">
@@ -39,7 +52,25 @@ function Conversation({ provider }) {
                 {m.text}
               </div>
               <div className="rounded-2xl bg-teal-50 self-start p-4 break-words max-w-full whitespace-pre-wrap">
-                {m.answer.reply ?? m.answer[lang]} <small>{t('notice')}</small>
+                <p>{m.answer.reply ?? m.answer[lang]}</p>
+                <div className="flex flex-wrap gap-4 text-sm mt-2">
+                  {actions[m.answer.action] && (
+                    <Link className="font-semibold underline" to={actions[m.answer.action][0]}>
+                      {t(...actions[m.answer.action].slice(1))}
+                    </Link>
+                  )}
+                  {m.answer.source && (
+                    <a
+                      className="underline"
+                      href={m.answer.source}
+                      target="_blank"
+                      rel="noreferrer"
+                    >
+                      {t('Source', 'स्रोत')} ↗
+                    </a>
+                  )}
+                </div>
+                <small className="block mt-2">{t('notice')}</small>
               </div>
             </div>
           ))}
@@ -62,16 +93,13 @@ function Conversation({ provider }) {
             e.preventDefault()
             if (screen(text) || busy || listening || !text.trim()) return
             const consent = new FormData(e.currentTarget).has('consent')
-            const history =
-              provider === 'groq'
-                ? messages
-                    .filter((m) => !m.answer.declined)
-                    .slice(-3)
-                    .map((m) => ({
-                      text: m.text,
-                      reply: m.answer.reply.slice(0, 2000),
-                    }))
-                : []
+            const history = messages
+              .filter((m) => !m.answer.declined)
+              .slice(provider === 'groq' ? -3 : -1)
+              .map((m) => ({
+                text: m.text,
+                reply: provider === 'groq' ? m.answer.reply.slice(0, 2000) : '',
+              }))
             run(
               () => api.chat({ text, language: lang, provider, history, consent }),
               (answer) => {

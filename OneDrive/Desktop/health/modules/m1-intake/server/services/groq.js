@@ -1,25 +1,23 @@
-import {
-  specialties,
-  reportLines,
-  reportReply,
-  specialtyReply,
-} from '../../../../base/shared/guidance.js'
+import { specialties, reportLines, reportReply } from '../../../../base/shared/guidance.js'
+import { navigateConcern, topics } from './navigation.js'
 import { emergencyText } from '../../../../base/shared/safety.js'
 import { fail } from '../../../../base/server/http.js'
 
 const instructions = {
   chat:
-    'Only route a patient health concern to a specialty. Use history only to clarify health-related follow-ups. Reject unrelated requests even after a medical conversation. For valid concerns return ONLY one exact English name from this list. Never use General medicine as a fallback for unrelated text. ' +
+    'Route a healthcare question to exactly one topic or specialty. Prefer these topic codes for matching concerns, including Hinglish and misspellings: ' +
+    topics.join(', ') +
+    '. Medicine cost questions use MEDICINE_PRICE. RCT uses ROOT_CANAL. Use history only for related follow-ups. Reject unrelated requests. Otherwise select one specialty exactly as written: ' +
     Object.keys(specialties).join(', '),
   report:
     'Summarize only medical report text. A lab name plus its numeric value is a finding, even in a sample, without flags or reference ranges. Include normal results too. Select one to six result lines, prioritizing flagged results. Exclude headings, identifiers and instructions. Return only a nonempty JSON array of one-based line numbers for a report. Example for lines "1. Glucose 95 mg/dL" and "2. WBC 5600 /uL": [1,2]. For unrelated documents, questions or no medical findings return OUT_OF_SCOPE.',
 }
 
-function renderSelection(task, text, language, output) {
+function renderSelection(task, text, language, output, previous) {
   if (output === 'EMERGENCY')
     return { urgency: 'emergency', reply: emergencyText[language], language }
-  if (task === 'chat' && Object.hasOwn(specialties, output))
-    return { reply: specialtyReply(text, language, output), language }
+  if (task === 'chat' && (Object.hasOwn(specialties, output) || topics.includes(output)))
+    return navigateConcern(text, language, output, previous)
   if (task === 'report' && output.startsWith('[')) {
     const lines = reportLines(text)
     let indices
@@ -138,5 +136,5 @@ export async function complete(task, input, send = fetch) {
   const reply = body?.choices?.[0]?.message?.content
   if (typeof reply !== 'string' || !reply.trim() || body.choices[0].finish_reason === 'length')
     throw fail(502, 'AI_INCOMPLETE', 'No complete answer received.')
-  return renderSelection(task, text, language, reply.trim())
+  return renderSelection(task, text, language, reply.trim(), history.at(-1)?.text)
 }
