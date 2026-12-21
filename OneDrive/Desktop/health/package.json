@@ -2,18 +2,31 @@
   "name": "affordable-care-navigator",
   "private": true,
   "type": "module",
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "8.2.11"
+    }
+  },
   "workspaces": [
     "base/client",
     "base/server",
     "modules/*"
   ],
   "scripts": {
+    "bills": "node modules/m2-cost/server/importBills.js",
+    "start": "node base/server/production.js",
+    "partner": "node base/server/partner.js",
+    "test:production": "node base/server/test/production.integration.js",
+    "setup:gmail": "node base/server/setup-gmail.js",
     "dev": "concurrently -k -n api,web \"npm run dev -w @base/server\" \"npm run dev -w @base/client\"",
     "build": "npm run build -w @base/client",
     "seed": "npm run seed -w @base/server",
     "lint": "eslint base modules",
-    "test": "node --test base/server/test/*.test.js",
+    "test": "node --test base/server/test/*.test.js modules/*/server/*.test.js modules/*/server/services/*.test.js",
     "smoke": "node base/client/test/smoke.js",
+    "test:media": "node base/client/test/media.js",
+    "test:browser": "node base/client/test/patient.js && node base/client/test/document.js",
+    "test:flow": "node base/server/test/flow.integration.js",
     "test:auth": "node base/server/test/auth.integration.js"
   },
   "devDependencies": {

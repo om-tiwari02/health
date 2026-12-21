@@ -3,6 +3,10 @@ import { responses } from '../mocks/responses'
 export function useApi() {
   const mock = useMocks()
   return {
+    mock,
+    procedures: async () =>
+      mock ? (await import('../mocks/procedures.json')).default : http.get('/intake/procedures'),
+    cases: async () => (mock ? [] : http.get('/intake/cases')),
     chat: async (input = {}) =>
       mock && input.provider !== 'groq'
         ? structuredClone(responses.chat(input))
@@ -17,6 +21,10 @@ export function useApi() {
       mock && input.provider !== 'groq'
         ? structuredClone(responses.report(input))
         : http.post('/intake/reports', input),
+    guide: async (caseId) =>
+      mock
+        ? { screening: {}, guides: [], procedureId: '' }
+        : http.get('/intake/scheme-guide/' + encodeURIComponent(caseId)),
     schemes: async (input = {}) =>
       mock
         ? structuredClone(responses.schemes(input))

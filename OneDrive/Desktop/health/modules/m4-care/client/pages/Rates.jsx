@@ -1,7 +1,6 @@
 import { useT } from '@base/context'
 import { Card, Button, PageHeader, Input, Toast, Resource, formData, useAction } from '@base/ui'
 import { useApi } from '../api'
-// TODO(M4): Edit facility rate cards.
 export default function Rates() {
   const t = useT(),
     api = useApi(),
@@ -9,8 +8,8 @@ export default function Rates() {
   return (
     <>
       <PageHeader title={t('careRates')} />
-      <Resource load={() => api.rates()}>
-        {(rates) => (
+      <Resource load={() => Promise.all([api.rates(), api.hospital()])}>
+        {([rates, { procedures }]) => (
           <Card>
             <form
               className="stack"
@@ -20,20 +19,19 @@ export default function Rates() {
                 run(() => api.rate(data))
               }}
             >
-              {Object.entries(rates).map(([name, price]) => (
+              {procedures.map(({ name }) => (
                 <Input
                   key={name}
                   label={name + ' (₹)'}
                   name={name}
                   type="number"
-                  min="0"
-                  defaultValue={price}
-                  required
+                  min="1"
+                  defaultValue={rates[name]}
                 />
               ))}
               <Button type="submit">{t('save')}</Button>
               {feedback}
-              {result && <Toast>{t('Demo rates updated', 'डेमो दरें बदली गईं')}</Toast>}
+              {result && <Toast>{t('Rates updated', 'दरें बदली गईं')}</Toast>}
             </form>
           </Card>
         )}

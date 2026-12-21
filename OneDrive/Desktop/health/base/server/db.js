@@ -1,10 +1,15 @@
 import mongoose from 'mongoose'
 import { mkdir } from 'node:fs/promises'
 import { join } from 'node:path'
-import { localDir } from './config.js'
+import { localDir, production } from './config.js'
 let local
 export async function connectDB() {
   let uri = process.env.MONGO_URI
+  const atlasDev = !production && !uri && process.env.DEV_ATLAS === 'true'
+  if (atlasDev) {
+    uri = process.env.MONGODB_URI
+    if (!uri?.startsWith('mongodb+srv://')) throw Error('Set MONGODB_URI for Atlas development')
+  }
   if (!uri) {
     const { MongoMemoryServer } = await import('mongodb-memory-server-core')
     const dbPath = join(localDir, 'mongo')
@@ -14,8 +19,11 @@ export async function connectDB() {
     })
     uri = local.getUri('care_navigator') + '?journal=true'
   }
-  await mongoose.connect(uri, { serverSelectionTimeoutMS: 8000 })
-  console.log('MongoDB connected')
+  await mongoose.connect(uri, {
+    serverSelectionTimeoutMS: 15000,
+    ...(atlasDev && { dbName: 'care_navigator_dev' }),
+  })
+  console.log(atlasDev ? 'MongoDB connected to Atlas development database' : 'MongoDB connected')
 }
 export async function closeDB() {
   // The local Windows process may stop before the next WiredTiger checkpoint.

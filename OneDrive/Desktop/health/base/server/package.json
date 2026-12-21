@@ -3,18 +3,22 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "node --watch index.js",
+    "dev": "node index.js",
     "seed": "node seed.js"
   },
   "dependencies": {
-    "express": "^5.1.0",
-    "mongoose": "^8.15.0",
     "bcrypt": "^6.0.0",
     "cors": "^2.8.5",
-    "helmet": "^8.1.0",
-    "morgan": "^1.10.0",
-    "jsonwebtoken": "^9.0.2",
     "dotenv": "^16.5.0",
-    "mongodb-memory-server-core": "^11.0.0"
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.7.6",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "mongoose": "^9.13.6",
+    "morgan": "^1.10.0",
+    "nodemailer": "^10.6.8"
+  },
+  "devDependencies": {
+    "mongodb-memory-server-core": "^12.1.0"
   }
 }

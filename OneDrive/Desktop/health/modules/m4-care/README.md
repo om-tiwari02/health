@@ -6,7 +6,7 @@ Reads PatientCase and CostEstimate. Publishes Slot and Booking. See the frozen c
 
 ## Development
 
-From the repo root run npm install, copy .env.example to .env, run npm run seed, then npm run dev. With VITE_USE_MOCKS=true the client reads local JSON and only authentication needs the server. Set VITE_USE_MOCKS=false and restart Vite for HTTP. Replace the server stubs with real services inside this module. Use synthetic data only.
+Run npm install, copy .env.example to .env, then run npm run seed and npm run dev from the repository root. The default VITE_USE_MOCKS=false uses Express and MongoDB. Set true and restart Vite for standalone fixtures. Plans, step spending, slots, price locks, reminders, profiles and hospital rates persist in MongoDB. Use only synthetic data.
 
 ## Pages
 
@@ -38,34 +38,17 @@ From the repo root run npm install, copy .env.example to .env, run npm run seed,
 - GET /api/care/rates (hospital_admin)
 - PATCH /api/care/rates (hospital_admin)
 
+- GET /api/care/my-bookings, GET /api/care/booking-details/:id and GET /api/care/catalog-rates/:id
+
+- GET /api/care/hospital lists the assigned hospital's procedures.
+- GET /api/care/offers accepts caseId, optional facilityId and confirmTiming=yes after confirmation. POST /api/care/bookings accepts caseId, slotId, accepted=true, numeric acceptedPrice and the same timing choice.
+- PATCH /api/care/slots/:id toggles open or closed for unreserved slots. PATCH /api/care/bookings/:id/bill saves the hospital-entered total only.
+- Profile routes proxy the base account API. DELETE /api/account requires password and confirm=true.
+
 ## Collections
 
 care_plans, care_slots, care_bookings, care_reminders, care_rate_cards
 
 ## TODOs
 
-- [ ] Connect selected package to a patient plan.
-- [ ] Update real steps and spending.
-- [ ] Show a saved price lock and terms.
-- [ ] Schedule consented reminders.
-- [ ] Implement consent and deletion requests.
-- [ ] Validate discounted slot prices.
-- [ ] Edit facility rate cards.
-- [ ] Show hospital bookings only.
-- [ ] List owned plans.
-- [ ] Create a plan for the case.
-- [ ] Load patient timeline.
-- [ ] Persist authorized step updates.
-- [ ] Fetch available packages.
-- [ ] Validate hospital scope and save slot.
-- [ ] Reserve an open slot atomically.
-- [ ] Fetch price lock for patient.
-- [ ] List hospital bookings.
-- [ ] Load patient reminders.
-- [ ] Schedule a reminder.
-- [ ] Read consent preferences.
-- [ ] Persist consented profile.
-- [ ] Process data deletion request.
-- [ ] Load facility rates.
-- [ ] Validate and store rate changes.
-- [ ] Complete schemas and validation.
+- [ ] Integrate authorized hospital scheduling and reconciliation, validate slot policies and add opt-in reminder delivery.

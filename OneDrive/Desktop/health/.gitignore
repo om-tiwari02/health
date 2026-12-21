@@ -1,8 +1,15 @@
 node_modules/
 .env
 .env.local
+.env.*
+!.env.example
+*.enc
+*.key
+cost-cohorts.json
+cost-model.json
 dist/
 *.log
 .test/
 coverage/
 *.local
+base/client/public/ocr/

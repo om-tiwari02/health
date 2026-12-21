@@ -1,10 +1,11 @@
+import VoiceInput from '@base/ui/VoiceInput'
+import { useConcern } from '../components/useConcern'
 import { useState } from 'react'
 import { useApp } from '@base/context'
 import { Card, Button, PageHeader, Input, DisclaimerBanner, useAction } from '@base/ui'
 import { useApi } from '../api'
 import ProviderTabs from '../components/ProviderTabs'
 import { Language } from '@base/Auth'
-// TODO(M1): Add clinician-reviewed urgency screening.
 export default function Chat() {
   const { t } = useApp()
   const [provider, choose] = useState('sample')
@@ -23,8 +24,8 @@ function Conversation({ provider }) {
   const { t, lang } = useApp(),
     api = useApi(),
     { run, feedback, busy } = useAction()
+  const { screen, text, change, listening, voice } = useConcern(1000)
   const [messages, set] = useState([])
-  const [text, setText] = useState('')
   return (
     <>
       <Card className="stack">
@@ -44,23 +45,39 @@ function Conversation({ provider }) {
           ))}
         </div>
         {feedback}
+        {provider === 'groq' && (
+          <label>
+            <input form="chat" type="checkbox" name="consent" required />{' '}
+            {t(
+              'I agree to share these messages with Groq for Seva AI.',
+              'मैं Seva AI के लिए संदेश Groq को भेजने की सहमति देता हूँ।',
+            )}
+          </label>
+        )}
+        <VoiceInput {...voice} disabled={busy} />
         <form
+          id="chat"
           className="flex items-end gap-2"
           onSubmit={(e) => {
             e.preventDefault()
-            if (busy || !text.trim()) return
+            if (screen(text) || busy || listening || !text.trim()) return
+            const consent = new FormData(e.currentTarget).has('consent')
             const history =
               provider === 'groq'
-                ? messages.slice(-3).map((m) => ({
-                    text: m.text,
-                    reply: m.answer.reply.slice(0, 2000),
-                  }))
+                ? messages
+                    .filter((m) => !m.answer.declined)
+                    .slice(-3)
+                    .map((m) => ({
+                      text: m.text,
+                      reply: m.answer.reply.slice(0, 2000),
+                    }))
                 : []
             run(
-              () => api.chat({ text, language: lang, provider, history }),
+              () => api.chat({ text, language: lang, provider, history, consent }),
               (answer) => {
+                if (answer.urgency === 'emergency') return screen.redirect()
                 set([...messages, { text, answer }])
-                setText('')
+                change('')
               },
             )
           }}
@@ -69,7 +86,7 @@ function Conversation({ provider }) {
             <Input
               name="text"
               value={text}
-              onChange={(e) => setText(e.target.value)}
+              onChange={(e) => change(e.target.value)}
               maxLength={1000}
               disabled={busy}
               required
@@ -77,7 +94,7 @@ function Conversation({ provider }) {
               placeholder={t('Type a message', 'संदेश लिखें')}
             />
           </div>
-          <Button type="submit" disabled={busy || !text.trim()}>
+          <Button type="submit" disabled={busy || listening || !text.trim()}>
             {t('Send', 'भेजें')}
           </Button>
         </form>

@@ -4,10 +4,14 @@ import marker from 'leaflet/dist/images/marker-icon.png'
 import 'leaflet/dist/leaflet.css'
 import { Link } from 'react-router-dom'
 const pin = icon({ iconUrl: marker, iconSize: [25, 41], iconAnchor: [12, 41] })
-// TODO(M3): Fit results to the user's permitted location.
-export default function Map({ list }) {
+export default function Map({ list, query }) {
   return (
-    <MapContainer className="h-96 rounded-2xl z-0" center={[23.233, 77.412]} zoom={11}>
+    <MapContainer
+      className="h-96 rounded-2xl z-0"
+      key={list.map((x) => x.facilityId).join()}
+      bounds={list.map((f) => [f.lat, f.lng])}
+      boundsOptions={{ padding: [30, 30], maxZoom: 14 }}
+    >
       <TileLayer
         attribution='&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> contributors'
         url="https://tile.openstreetmap.org/{z}/{x}/{y}.png"
@@ -15,7 +19,7 @@ export default function Map({ list }) {
       {list.map((f) => (
         <Marker key={f.facilityId} position={[f.lat, f.lng]} icon={pin}>
           <Popup>
-            <Link to={'/discover/facility/' + f.facilityId}>{f.name}</Link>
+            <Link to={'/discover/facility/' + f.facilityId + '?' + query}>{f.name}</Link>
           </Popup>
         </Marker>
       ))}

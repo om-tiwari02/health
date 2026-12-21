@@ -2,7 +2,6 @@ import { useState } from 'react'
 import { useT } from '@base/context'
 import { Card, Button, PageHeader, Input, Table, Resource, formData, useAction } from '@base/ui'
 import { useApi } from '../api'
-// TODO(M4): Schedule consented reminders.
 export default function Reminders() {
   const t = useT(),
     api = useApi(),
@@ -37,7 +36,13 @@ export default function Reminders() {
           <Card>
             <Table
               headers={[t('careReminders'), t('date')]}
-              rows={[...list, ...added].map((r) => [r.title, r.date])}
+              rows={[...list, ...(api.mock ? added : [])].map((r) => [
+                r.title,
+                r.date +
+                  (r.date === new Date(Date.now() + 19800000).toISOString().slice(0, 10)
+                    ? ' • ' + t('Today', 'आज')
+                    : ''),
+              ])}
             />
           </Card>
         )}

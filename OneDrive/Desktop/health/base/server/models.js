@@ -6,6 +6,10 @@ export const User = model(
   new Schema({
     name: { type: String, required: true, trim: true },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
+    facilityId: String,
+    approvalRef: String,
+    emailVerified: Boolean,
+    sessionVersion: { type: Number, default: 0 },
     passwordHash: { type: String, required: true, select: false },
     role: { type: String, enum: roles, default: 'patient' },
   }),
@@ -35,6 +39,7 @@ export const Facility = model(
     lat: Number,
     lng: Number,
     specialties: [String],
+    partner: Boolean,
     category: String,
     ayushmanEmpanelled: Boolean,
     emergency: Boolean,

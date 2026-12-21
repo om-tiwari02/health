@@ -1,12 +1,12 @@
 [
   {
-    "brand": "DemoCal",
+    "brand": "SampleCal",
     "generic": "Calcium • sample strip",
     "price": 105,
     "jan": 28
   },
   {
-    "brand": "DemoVit",
+    "brand": "SampleVit",
     "generic": "Multivitamin • sample strip",
     "price": 80,
     "jan": 22

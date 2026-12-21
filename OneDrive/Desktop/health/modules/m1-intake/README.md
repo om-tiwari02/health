@@ -6,9 +6,9 @@ Reads no external contracts. Publishes PatientCase. See the frozen contracts in 
 
 ## Development
 
-From the repo root run npm install, copy .env.example to .env, run npm run seed, then npm run dev. With VITE_USE_MOCKS=true the client reads local JSON for sample mode. Set VITE_USE_MOCKS=false and restart Vite for HTTP. Authentication and the optional Groq AI tab always use the server. Use synthetic data only.
+Run npm install, copy .env.example to .env, then run npm run seed and npm run dev from the repository root. The default VITE_USE_MOCKS=false uses Express and MongoDB. Set true and restart Vite for standalone fixtures. Intake saves cases and matches scheme leads to patient inputs. File reading is local. Groq chat and summaries require a server key. Use only synthetic data.
 
-Set GROQ_API_KEY in the root .env and restart the server to enable Groq. Both /chat and /reports accept `{provider:"groq", language:"hi"|"en", text:string}` and return `{reply,language}` inside the standard response. Chat accepts up to 1,000 characters and three optional history pairs with text and reply. Reports accept up to 6,000 characters of pasted sample text. The server sends this content to Groq. Leave out all identifying information. Run `node --test modules/m1-intake/server/services/groq.test.js` for offline coverage.
+Set GROQ_API_KEY in the root .env and restart the server to enable Groq. Both /chat and /reports accept `{provider:"groq", consent:true, language:"hi"|"en", text:string}` and return `{reply,language,disclaimer}` inside the standard response. Chat accepts up to 1,000 characters and three optional history pairs with text and reply. Reports accept up to 6,000 characters of reviewed text from a file or manual entry. The server sends this content to Groq. Leave out all identifying information. Run `node --test modules/m1-intake/server/services/groq.test.js` for offline coverage.
 
 ## Pages
 
@@ -30,25 +30,28 @@ Set GROQ_API_KEY in the root .env and restart the server to enable Groq. Both /c
 - GET /api/intake/generic (patient)
 - GET /api/intake/emergency (patient)
 
+- GET /api/intake/cases and GET /api/intake/procedures
+
 ## Collections
 
-intake_cases, intake_reports, intake_chats, intake_schemes, intake_generics
+Only intake_cases stores patient data. Chat history is transient. Saving a case requires consent. The concern and report are stored together in sealedText. Published drug data and the emergency directory ship with the module. GET /api/intake/capabilities reports whether Groq is configured.
 
 ## TODOs
 
-- [x] Connect multilingual Groq chat and report text summaries.
-- [ ] Validate urgency screening with clinicians.
-- [ ] Validate intake and attach patient reports.
-- [ ] Show extracted values and source pages.
-- [ ] Request eligibility evidence with consent.
-- [ ] Search verified medicine prices.
-- [ ] Display a saved case with triage status.
-- [ ] Show verified nearby emergency services.
-- [ ] Review guidance quality in both languages.
-- [ ] Persist a user-owned case.
-- [ ] Authorize case access.
-- [ ] Extract and summarize reports.
-- [ ] Apply verified scheme rules.
-- [ ] Match by ingredient and strength.
-- [ ] Query catalog with coordinates.
-- [ ] Complete schemas and validation.
+- [ ] Verify scheme and medicine catalogs, add reviewed urgency guidance, and assess OCR accuracy with representative consented samples.
+
+## Eligibility screening
+
+The Schemes page supports a local what-if check. When a case is submitted, screening inputs are stored with the encrypted concern and report. The calculator uses the entered self-pay quote or a matching Bhopal guide range and subtracts the amount the patient expects to pay. Full cashless coverage is a conditional scenario. The screen never confirms enrolment or adds a cash grant to bill savings.
+
+Rules link to [NHA age criteria](https://nha.gov.in/img/resources/English_FAQs_related_to_the_benefits_for_senior_citizens.pdf), [MP Niramayam documents](https://betul.nic.in/scheme/%E0%A4%A8%E0%A4%BF%E0%A4%B0%E0%A4%BE%E0%A4%AE%E0%A4%AF%E0%A4%AE%E0%A5%8D-%E0%A4%86%E0%A4%AF%E0%A5%81%E0%A4%B7%E0%A5%8D%E0%A4%AE%E0%A4%BE%E0%A4%A8-%E0%A4%AD%E0%A4%BE/), [JSY](https://www.nhm.gov.in/nhm_live/index1.php?lang=1&level=3&lid=309&sublinkid=841) and [JSSK](https://nhm.gov.in/nhm_live/index1.php?lang=1&level=3&lid=308&sublinkid=842). Review these sources when updating rules. The public calculator covers selected categories only.
+
+## Voice and photo intake
+
+The intake form and guidance chat support Hindi and English speech recognition when the browser provides the Web Speech API. Patients opt into the browser speech service and can stop recording. Sessions stop after one minute or navigation. Transcripts remain editable and pass through the existing emergency rules. Submission stays disabled until recording ends. Some browsers send audio to a recognition service. CareNav receives only the reviewed text. See [browser support](https://developer.mozilla.org/en-US/docs/Web/API/SpeechRecognition).
+
+Report photos and PDFs use the existing local Hindi-English OCR. An affected-area photo is resized to JPEG and saved inside the case ciphertext. Case lists and module-to-module responses omit the photo. Only the owner can retrieve it. Account deletion removes the ciphertext.
+
+The optional photo review sends the image to Groq after a separate consent. It reports only bounded visible-feature fields and does not establish a diagnosis or safety. Production requires ALLOW_EXTERNAL_AI=true. GROQ_VISION_MODEL defaults to qwen/qwen3.8-27b from [Groq vision documentation](https://console.groq.com/docs/vision). Provider limits and availability still apply.
+
+Run npm run test:media with Vite running. Speech events are simulated in this browser test. Physical microphone operation requires a supported device and browser permission.

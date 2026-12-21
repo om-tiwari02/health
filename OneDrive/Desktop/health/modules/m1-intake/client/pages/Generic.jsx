@@ -1,7 +1,6 @@
 import { useT } from '@base/context'
 import { Card, Button, PageHeader, Input, Table, formData, useAction, money } from '@base/ui'
 import { useApi } from '../api'
-// TODO(M1): Search verified medicine prices.
 export default function Generic() {
   const t = useT(),
     api = useApi(),
@@ -11,7 +10,7 @@ export default function Generic() {
       <PageHeader
         title={t('intakeGeneric')}
         description={t(
-          'Illustrative prices only. Ask a pharmacist before switching medicines.',
+          'Indicative estimate • historical PMBI comparisons per pack, not current quotes. Match ingredient, strength and form with your doctor and pharmacist before any switch.',
           'केवल उदाहरण। दवा बदलने से पहले फार्मासिस्ट से पूछें।',
         )}
       />
@@ -25,23 +24,53 @@ export default function Generic() {
           }}
         >
           <Input
-            label={t('Medicine name', 'दवा का नाम')}
+            label={t('Ingredient name', 'दवा के घटक का नाम')}
             name="drug"
             required
-            defaultValue="DemoCal"
+            defaultValue={api.mock ? 'SampleCal' : 'Paracetamol'}
           />
-          <Button type="submit">{t('Compare sample prices', 'नमूना कीमतें देखें')}</Button>
+          {!api.mock && (
+            <p className="text-sm">
+              Indicative estimate ·{' '}
+              {t(
+                'Historical prices per 10 tablets. Search paracetamol, calcium, montelukast or amlodipine. Check the full combination with a pharmacist.',
+                '10 गोलियों की पुरानी कीमतें। दवा बदलने से पहले डॉक्टर और फार्मासिस्ट से पुष्टि करें।',
+              )}
+            </p>
+          )}
+          <Button type="submit">{t('Compare published prices', 'नमूना कीमतें देखें')}</Button>
         </form>
         {feedback}
-        {result && (
+        {result?.length === 0 && (
+          <p>
+            {t(
+              'No match in this four-pack index. Try an ingredient name.',
+              'दवा के घटक का नाम खोजें।',
+            )}
+          </p>
+        )}
+        {result?.length > 0 && (
           <Table
             headers={[
-              t('Brand', 'ब्रांड'),
+              t('Source', 'स्रोत'),
               t('Generic', 'जेनेरिक'),
-              t('Brand price', 'ब्रांड मूल्य'),
+              t('Comparator', 'तुलना'),
               'Jan Aushadhi',
+              t('Difference', 'अंतर'),
             ]}
-            rows={result.map((d) => [d.brand, d.generic, money(d.price), money(d.jan)])}
+            rows={result.map((d) => [
+              d.url ? (
+                <a key={d.generic} className="underline" href={d.url}>
+                  {d.brand}
+                </a>
+              ) : (
+                d.brand
+              ),
+              d.generic,
+              money(d.price),
+              money(d.jan),
+              money(d.price - d.jan),
+            ])}
           />
         )}
       </Card>

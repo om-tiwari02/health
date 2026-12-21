@@ -1,1 +1,1 @@
-export { default } from './routes/index.js'
+export { default, initialize } from './routes/index.js'

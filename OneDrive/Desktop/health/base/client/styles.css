@@ -3,6 +3,7 @@
 @tailwind utilities;
 @layer base {
   body {
+    overflow-wrap: anywhere;
     @apply text-ink bg-[#f5f9fa] antialiased;
     font-family: 'DM Sans Variable', sans-serif;
   }
@@ -212,7 +213,9 @@
   .hero {
     @apply rounded-3xl px-6 sm:px-10 py-12 bg-[#d9f3ed];
     background-image: linear-gradient(to right, #d9f3ed 52%, transparent 70%), url('/bhopal.svg');
-    background-size: 100% 100%, auto 155%;
+    background-size:
+      100% 100%,
+      auto 155%;
     background-position: right 60%;
     background-repeat: no-repeat;
   }
@@ -234,7 +237,9 @@
   @media (max-width: 700px) {
     .hero {
       background-image: linear-gradient(to right, #d9f3ed 0%, transparent 42%), url('/bhopal.svg');
-      background-size: 100% 100%, auto 145px;
+      background-size:
+        100% 100%,
+        auto 145px;
       background-position: bottom right;
       padding-bottom: 130px;
     }
@@ -283,5 +288,19 @@
     .authbox {
       padding-block: 24px;
     }
+  }
+}
+
+@media print {
+  header,
+  .subnav,
+  button,
+  .btn,
+  footer {
+    display: none !important;
+  }
+  .card {
+    box-shadow: none;
+    break-inside: avoid;
   }
 }

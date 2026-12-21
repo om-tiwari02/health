@@ -187,7 +187,7 @@ export const formData = (e) =>
   Object.fromEntries(
     [...new FormData(e.currentTarget)].map(([k, v]) => [k, v instanceof File ? v.name : v]),
   )
-// Shared request state for module stubs. Keep failures local to the current page.
+// Shared request state for module pages. Keep failures local to the current page.
 export function useAction() {
   const [state, set] = useState({})
   const run = async (job, done) => {
@@ -207,7 +207,9 @@ export function useAction() {
   }
 }
 export function Resource({ load, children }) {
+  const t = useT()
   const [state, set] = useState({})
+  const [attempt, retry] = useState(0)
   useEffect(() => {
     let active = true
     Promise.resolve()
@@ -217,9 +219,21 @@ export function Resource({ load, children }) {
     return () => {
       active = false
     }
-  }, [load])
+  }, [load, attempt])
   return state.error ? (
-    <Alert danger>{state.error}</Alert>
+    <Alert danger>
+      <div className="row">
+        {state.error}
+        <Button
+          onClick={() => {
+            set({})
+            retry((n) => n + 1)
+          }}
+        >
+          {t('Try again', 'फिर कोशिश करें')}
+        </Button>
+      </div>
+    </Alert>
   ) : state.data === undefined ? (
     <Loader />
   ) : (

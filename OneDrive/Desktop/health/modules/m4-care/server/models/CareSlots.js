@@ -1,10 +1,19 @@
 import mongoose from 'mongoose'
 import { collectionName } from '../../../../base/server/db.js'
-// TODO(M4): Complete slots validation and indexes
 export default mongoose.model(
   'CareSlots',
   new mongoose.Schema(
-    { slotId: String, facilityId: String, packagePrice: Number },
+    {
+      slotId: { type: String, unique: true },
+      facilityId: String,
+      procedureId: String,
+      date: String,
+      packagePrice: Number,
+      floorPrice: { type: Number, select: false },
+      inclusions: [String],
+      exclusions: [String],
+      status: String,
+    },
     { timestamps: true },
   ),
   collectionName('care', 'slots'),

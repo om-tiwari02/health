@@ -5,8 +5,15 @@
     "procedureId": "P1",
     "date": "2027-03-12",
     "packagePrice": 14500,
-    "inclusions": ["Lens", "Surgery", "Day care"],
-    "exclusions": ["Pre-operative tests", "Medicines"],
+    "inclusions": [
+      "Lens",
+      "Surgery",
+      "Day care"
+    ],
+    "exclusions": [
+      "Pre-operative tests",
+      "Medicines"
+    ],
     "status": "open"
   },
   {
@@ -15,8 +22,14 @@
     "procedureId": "P1",
     "date": "2027-03-12",
     "packagePrice": 8500,
-    "inclusions": ["Consultation", "Procedure"],
-    "exclusions": ["Pre-operative tests", "Medicines"],
+    "inclusions": [
+      "Consultation",
+      "Procedure"
+    ],
+    "exclusions": [
+      "Pre-operative tests",
+      "Medicines"
+    ],
     "status": "open"
   },
   {
@@ -25,8 +38,14 @@
     "procedureId": "P4",
     "date": "2027-03-12",
     "packagePrice": 1400,
-    "inclusions": ["Consultation", "Procedure"],
-    "exclusions": ["Pre-operative tests", "Medicines"],
+    "inclusions": [
+      "Consultation",
+      "Procedure"
+    ],
+    "exclusions": [
+      "Pre-operative tests",
+      "Medicines"
+    ],
     "status": "open"
   },
   {
@@ -35,8 +54,14 @@
     "procedureId": "P7",
     "date": "2027-03-12",
     "packagePrice": 7500,
-    "inclusions": ["Consultation", "Procedure"],
-    "exclusions": ["Pre-operative tests", "Medicines"],
+    "inclusions": [
+      "Consultation",
+      "Procedure"
+    ],
+    "exclusions": [
+      "Pre-operative tests",
+      "Medicines"
+    ],
     "status": "open"
   },
   {
@@ -45,8 +70,14 @@
     "procedureId": "P1",
     "date": "2027-03-12",
     "packagePrice": 9000,
-    "inclusions": ["Consultation", "Procedure"],
-    "exclusions": ["Pre-operative tests", "Medicines"],
+    "inclusions": [
+      "Consultation",
+      "Procedure"
+    ],
+    "exclusions": [
+      "Pre-operative tests",
+      "Medicines"
+    ],
     "status": "open"
   },
   {
@@ -55,8 +86,14 @@
     "procedureId": "P10",
     "date": "2027-03-12",
     "packagePrice": 500,
-    "inclusions": ["Consultation", "Procedure"],
-    "exclusions": ["Pre-operative tests", "Medicines"],
+    "inclusions": [
+      "Consultation",
+      "Procedure"
+    ],
+    "exclusions": [
+      "Pre-operative tests",
+      "Medicines"
+    ],
     "status": "open"
   },
   {
@@ -65,8 +102,110 @@
     "procedureId": "P1",
     "date": "2027-03-12",
     "packagePrice": 19500,
-    "inclusions": ["Consultation", "Procedure"],
-    "exclusions": ["Pre-operative tests", "Medicines"],
+    "inclusions": [
+      "Consultation",
+      "Procedure"
+    ],
+    "exclusions": [
+      "Pre-operative tests",
+      "Medicines"
+    ],
     "status": "open"
+  },
+  {
+    "slotId": "S108",
+    "facilityId": "F6",
+    "procedureId": "P2",
+    "date": "2027-03-13",
+    "packagePrice": 1350,
+    "status": "open",
+    "inclusions": [
+      "Listed procedure",
+      "Facility fee"
+    ],
+    "exclusions": [
+      "Extra services",
+      "Medicines"
+    ]
+  },
+  {
+    "slotId": "S109",
+    "facilityId": "F7",
+    "procedureId": "P3",
+    "date": "2027-03-13",
+    "packagePrice": 3200,
+    "status": "open",
+    "inclusions": [
+      "Listed procedure",
+      "Facility fee"
+    ],
+    "exclusions": [
+      "Extra services",
+      "Medicines"
+    ]
+  },
+  {
+    "slotId": "S110",
+    "facilityId": "F1",
+    "procedureId": "P5",
+    "date": "2027-03-13",
+    "packagePrice": 3000,
+    "status": "open",
+    "inclusions": [
+      "Listed procedure",
+      "Facility fee"
+    ],
+    "exclusions": [
+      "Extra services",
+      "Medicines"
+    ]
+  },
+  {
+    "slotId": "S111",
+    "facilityId": "F1",
+    "procedureId": "P6",
+    "date": "2027-03-13",
+    "packagePrice": 450,
+    "status": "open",
+    "inclusions": [
+      "Listed procedure",
+      "Facility fee"
+    ],
+    "exclusions": [
+      "Extra services",
+      "Medicines"
+    ]
+  },
+  {
+    "slotId": "S112",
+    "facilityId": "F7",
+    "procedureId": "P8",
+    "date": "2027-03-13",
+    "packagePrice": 41000,
+    "status": "open",
+    "inclusions": [
+      "Listed procedure",
+      "Facility fee"
+    ],
+    "exclusions": [
+      "Extra services",
+      "Medicines"
+    ]
+  },
+  {
+    "slotId": "S113",
+    "facilityId": "F9",
+    "procedureId": "P9",
+    "date": "2027-03-13",
+    "packagePrice": 950,
+    "status": "open",
+    "inclusions": [
+      "Listed procedure",
+      "Facility fee"
+    ],
+    "exclusions": [
+      "Extra services",
+      "Medicines"
+    ]
   }
 ]

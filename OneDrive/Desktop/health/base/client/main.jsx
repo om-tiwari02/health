@@ -1,3 +1,4 @@
+import Catalog from './Catalog'
 import { Component, Suspense, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import {
@@ -59,6 +60,14 @@ function Home({ modules }) {
         </h1>
         <p>{t('How can we help you today?', 'आज हम आपकी क्या मदद कर सकते हैं?')}</p>
       </section>
+      {user.role === 'patient' && modules.some((m) => m.id === 'intake') && (
+        <div className="row">
+          <Button to="/intake/form">{t('Start or continue a case', 'केस शुरू करें या जारी रखें')}</Button>
+          <Button variant="danger" to="/intake/emergency">
+            {t('Emergency help', 'आपातकालीन सहायता')}
+          </Button>
+        </div>
+      )}
       <h2 className="mt-3">{t('Your care tools', 'आपके उपकरण')}</h2>
       <div className="two">
         {modules.map((m) => {
@@ -82,12 +91,16 @@ function Home({ modules }) {
           )
         })}
       </div>
-      {!modules.length && (
-        <Card>
-          <EmptyState>
-            {t('No tools are assigned to this role yet.', 'इस भूमिका के लिए अभी कोई टूल नहीं है।')}
-          </EmptyState>
-        </Card>
+      {user.role === 'platform_admin' ? (
+        <Catalog />
+      ) : (
+        !modules.length && (
+          <Card>
+            <EmptyState>
+              {t('No tools are assigned to this role yet.', 'इस भूमिका के लिए अभी कोई टूल नहीं है।')}
+            </EmptyState>
+          </Card>
+        )
       )}
     </div>
   )
@@ -170,6 +183,20 @@ function Shell() {
             ))}
           </div>
         )}
+        {current && ['cost', 'care', 'discover'].includes(current.id) && (
+          <p className="text-sm rounded-xl bg-teal-50 px-4 py-3 text-teal-950">
+            <strong>Indicative estimate</strong> ·{' '}
+            {import.meta.env.PROD
+              ? t(
+                  'Sources include published guides, hospital offers and your own entries. Confirm inclusions and charges with the hospital.',
+                  'स्रोत में प्रकाशित सूचियाँ, अस्पताल के ऑफ़र और आपकी प्रविष्टियाँ शामिल हैं। अस्पताल से पुष्टि करें।',
+                )
+              : t(
+                  'Hospital rates and slots are based on available reference data. Public schedules have separate sources. Locks use accepted offers.',
+                  'अस्पताल की दरें और स्लॉट उपलब्ध संदर्भ डेटा पर आधारित हैं। सरकारी दरों के स्रोत अलग हैं। तय कीमत स्वीकृत ऑफ़र से है।',
+                )}
+          </p>
+        )}
         <Boundary key={location.key}>
           <Suspense fallback={<Loader />}>
             <Routes>
@@ -211,20 +238,31 @@ function Shell() {
             </Routes>
           </Suspense>
         </Boundary>
-        <footer className="text-center text-sm text-slate-600 py-5">{t('demo')}</footer>
+        <footer className="text-center text-sm text-slate-600 py-5">
+          {import.meta.env.PROD ? t('notice') : t('demo')}
+        </footer>
       </main>
     </>
   )
 }
 function App() {
-  const { user, loading } = useApp()
+  const { user, loading, sessionError, t } = useApp()
   if (loading) return <Loader />
+  if (sessionError)
+    return (
+      <main className="wrap py-7">
+        <Card className="stack">
+          <h1>{t('Could not reconnect to CareNav', 'CareNav से कनेक्ट नहीं हो पाया')}</h1>
+          <Button onClick={() => window.location.reload()}>{t('Try again', 'फिर कोशिश करें')}</Button>
+        </Card>
+      </main>
+    )
   return user ? (
     <Shell />
   ) : (
     <Routes>
       <Route path="/login" element={<Auth />} />
-      <Route path="/register" element={<Auth register />} />
+      <Route path="/register" element={<Auth key="register" register />} />
       <Route path="*" element={<Navigate to="/login" replace />} />
     </Routes>
   )
