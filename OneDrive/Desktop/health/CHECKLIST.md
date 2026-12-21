@@ -27,6 +27,8 @@ Updated 21 Dec 2026. Tick marks record the last successful check in the specifie
 
 ## Before public deployment
 
+- [ ] Vercel Node deployment served the homepage and app icon. The readiness check logged missing production REPORT_KEY and SMTP_PASS. Set them in the project, redeploy the latest main commit and verify /livez and /readyz. Redeploying an older commit restores its older startup code.
+
 - [ ] Owner plans to rotate exposed credentials at deployment. Configure the production HTTPS origin, isolated MongoDB replica set, JWT secret, report encryption key and SMTP secrets using [the deployment guide](DEPLOYMENT.md). Disable development accounts, previews and mocks.
 - [ ] Check secure sessions, sign-out, database connectivity and restore of encrypted records on the deployed host.
 - [ ] Check deployment host health and error monitoring. Test the container if deploying with Docker.

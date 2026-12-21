@@ -23,7 +23,8 @@ export function createGateway() {
     res.set('Cache-Control', 'no-store')
     next()
   })
-  app.get('/livez', (req, res) => res.json({ ok: true }))
+  const revision = process.env.VERCEL_GIT_COMMIT_SHA?.match(/^[a-f0-9]{7,40}$/i)?.[0].slice(0, 7)
+  app.get('/livez', (req, res) => res.json({ ok: true, revision }))
   app.get('/api/auth/me', (req, res, next) => {
     if (/(?:^|;\s*)__Host-care=/.test(req.headers.cookie || '')) return next()
     res
